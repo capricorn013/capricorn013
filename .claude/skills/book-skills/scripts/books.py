@@ -323,7 +323,8 @@ def cmd_group(a) -> None:
         elif keep and keep.search(groups[-1]["title"]):
             groups.append({"title": c["title"], "text": text})
         else:
-            groups[-1]["text"] += f"\n\n## {c['title']}\n\n" + text
+            body = re.sub(r"^\s*#{1,3}\s*" + re.escape(c["title"].strip()) + r"\s*\n", "", text, count=1)
+            groups[-1]["text"] += f"\n\n## {c['title']}\n\n" + body
     toc = write_chapters(meta, groups)
     rebuild_index()
     print(json.dumps({"ok": True, "chapters": len(toc),

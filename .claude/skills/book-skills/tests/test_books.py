@@ -155,7 +155,8 @@ class CliTests(unittest.TestCase):
         self.assertEqual(out["chapters"], 4)
         meta = json.loads((self.repo / "library/g/book.json").read_text())
         self.assertEqual([c["title"] for c in meta["chapters"]], ["Аннотация", "Глава 1 Первая", "Глава 2 Вторая", "Приложение"])
-        self.assertIn("## Подраздел А", (self.repo / "library/g/text/02.txt").read_text())
+        merged = (self.repo / "library/g/text/02.txt").read_text()
+        self.assertEqual(merged.count("Подраздел А"), 1)
 
 
 if __name__ == "__main__":
