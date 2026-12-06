@@ -49,7 +49,8 @@ def repo_root() -> Path:
 
 
 def library_dir() -> Path:
-    """Где лежит библиотека: $BOOK_SKILLS_LIBRARY, иначе library/ в корне текущего git-репозитория.
+    """Где лежит библиотека: $BOOK_SKILLS_LIBRARY; иначе library/ репозитория, в котором лежит сам навык;
+    иначе library/ в корне текущего git-репозитория.
 
     Если навык установлен глобально (~/.claude/skills/book-skills) и переменная не задана,
     а текущая папка не git-репозиторий — используется ~/book-library.
@@ -57,6 +58,11 @@ def library_dir() -> Path:
     env = os.environ.get("BOOK_SKILLS_LIBRARY")
     if env:
         return Path(env).expanduser()
+    # навык подключён ссылкой из клона репозитория (~/.claude/skills/book-skills -> ~/capricorn013/...):
+    # берём библиотеку из того же репозитория, где лежит сам навык
+    home_repo = SKILL_DIR.parent.parent.parent
+    if (home_repo / ".git").exists() and (home_repo / "library").is_dir():
+        return home_repo / "library"
     for p in [Path.cwd(), *Path.cwd().parents]:
         if (p / ".git").exists():
             return p / "library"

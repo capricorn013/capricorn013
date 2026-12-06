@@ -1,6 +1,7 @@
 """Тесты: python3 -I -m unittest discover -s .claude/skills/book-skills/tests -v"""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -94,8 +95,9 @@ class CliTests(unittest.TestCase):
         (self.repo / ".git").mkdir()
 
     def run_cli(self, *args, ok=True):
+        env = {**os.environ, "BOOK_SKILLS_LIBRARY": str(self.repo / "library")}
         r = subprocess.run([sys.executable, "-I", str(SCRIPTS / "books.py"), *args],
-                           cwd=self.repo, capture_output=True, text=True)
+                           cwd=self.repo, capture_output=True, text=True, env=env)
         if ok:
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         return r
