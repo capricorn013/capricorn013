@@ -26,6 +26,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -47,7 +48,22 @@ def repo_root() -> Path:
     return SKILL_DIR.parent.parent.parent
 
 
-LIBRARY = repo_root() / "library"
+def library_dir() -> Path:
+    """Где лежит библиотека: $BOOK_SKILLS_LIBRARY, иначе library/ в корне текущего git-репозитория.
+
+    Если навык установлен глобально (~/.claude/skills/book-skills) и переменная не задана,
+    а текущая папка не git-репозиторий — используется ~/book-library.
+    """
+    env = os.environ.get("BOOK_SKILLS_LIBRARY")
+    if env:
+        return Path(env).expanduser()
+    for p in [Path.cwd(), *Path.cwd().parents]:
+        if (p / ".git").exists():
+            return p / "library"
+    return Path.home() / "book-library"
+
+
+LIBRARY = library_dir()
 
 _TRANSLIT = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
                      "a b v g d e e zh z i y k l m n o p r s t u f h ts ch sh sch _ y _ e yu ya".split()))
@@ -144,14 +160,14 @@ def cmd_import(a) -> None:
         f"# {title}\n\n" + "\n".join(f"{c['n']:>2}. {c['title']} — {c['words']} слов" for c in toc) + "\n", encoding="utf-8")
     rebuild_index()
     print(json.dumps({"ok": True, "slug": slug, "title": title, "words": words, "est_tokens": meta["est_tokens"],
-                      "chapters": len(toc), "dir": str(book.relative_to(repo_root())),
+                      "chapters": len(toc), "dir": str(book),
                       "toc": [f"{c['n']}. {c['title']} ({c['words']} сл.)" for c in toc]}, ensure_ascii=False, indent=2))
 
 
 def cmd_list(a) -> None:
     books = sorted(LIBRARY.glob("*/book.json")) if LIBRARY.exists() else []
     if not books:
-        print("Библиотека пуста. Добавить: books.py import <файл>")
+        print(f"Библиотека пуста ({LIBRARY}). Добавить: books.py import <файл>")
         return
     for f in books:
         m = json.loads(f.read_text(encoding="utf-8"))
