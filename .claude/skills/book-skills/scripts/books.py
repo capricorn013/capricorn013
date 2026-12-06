@@ -10,6 +10,8 @@
   status <slug>                                                    какие конспекты/линзы готовы
   make-skill <slug>                                                отдельная команда /<slug>
   remove <slug> [--yes]                                            удалить книгу
+  resplit <slug> --toc FILE [--offset N]                           перерезать главы по оглавлению
+                                                                   (строки «Название | страница»)
   index                                                            пересобрать library/INDEX.md
 
 Только стандартная библиотека. Сеть не используется.
@@ -243,6 +245,65 @@ def cmd_make_skill(a) -> None:
     print(f"Создан навык /{m['slug']} → {target.relative_to(repo_root())}. Появится в новой сессии.")
 
 
+def write_chapters(meta: dict, chapters: list[dict]) -> list[dict]:
+    book = LIBRARY / meta["slug"]
+    for old in (book / "text").glob("[0-9]*.txt"):
+        old.unlink()
+    toc = []
+    for n, ch in enumerate(chapters, 1):
+        fname = f"{n:02d}.txt"
+        (book / "text" / fname).write_text(ch["text"].strip() + "\n", encoding="utf-8")
+        p1, p2 = find_pages(ch["text"])
+        toc.append({"n": n, "title": ch["title"][:120], "file": f"text/{fname}",
+                    "words": len(ch["text"].split()), "pages": [p1, p2] if p1 else None,
+                    **({"part": ch["part"]} if ch.get("part") else {})})
+    meta["chapters"] = toc
+    save_meta(meta)
+    (book / "toc.md").write_text(
+        f"# {meta['title']}\n\n" + "\n".join(
+            f"{c['n']:>2}. {c['title']} — {c['words']} слов" + (f" (с. {c['pages'][0]}–{c['pages'][1]})" if c["pages"] else "")
+            for c in toc) + "\n", encoding="utf-8")
+    return toc
+
+
+def cmd_resplit(a) -> None:
+    """Перерезает книгу на главы по оглавлению: строки «Название | стр» (# в начале — часть книги)."""
+    meta = load_meta(a.slug)
+    full = LIBRARY / meta["slug"] / "text" / "full.txt"
+    if not full.exists():
+        sys.exit("Нет text/full.txt — переимпортируйте книгу")
+    text = full.read_text(encoding="utf-8")
+    pages = re.split(r"\n?\[\[page (\d+)\]\]\n", text)
+    if len(pages) < 3:
+        sys.exit("В тексте нет маркеров страниц — resplit работает только для PDF")
+    by_page = {int(pages[i]): pages[i + 1] for i in range(1, len(pages) - 1, 2)}
+    last_page = max(by_page)
+    entries, part = [], None
+    for line in Path(a.toc).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            part = line.lstrip("#").strip()
+            continue
+        title, _, page = line.rpartition("|")
+        entries.append({"title": title.strip(), "page": int(page) + a.offset, "part": part})
+    entries.sort(key=lambda e: e["page"])
+    chapters = []
+    first = min(by_page)
+    if entries and entries[0]["page"] > first:
+        chapters.append({"title": "Начало (титул, выходные данные)", "start": first, "end": entries[0]["page"] - 1, "part": None})
+    for e, nxt in zip(entries, entries[1:] + [None]):
+        chapters.append({"title": e["title"], "start": e["page"], "end": (nxt["page"] - 1) if nxt else last_page, "part": e["part"]})
+    for ch in chapters:
+        ch["text"] = "".join(f"\n[[page {p}]]\n{by_page[p]}" for p in range(ch["start"], ch["end"] + 1) if p in by_page)
+    toc = write_chapters(meta, chapters)
+    rebuild_index()
+    print(json.dumps({"ok": True, "chapters": len(toc),
+                      "toc": [f"{c['n']}. {c['title']} ({c['words']} сл., с. {c['pages'][0] if c['pages'] else '?'})" for c in toc]},
+                     ensure_ascii=False, indent=2))
+
+
 def cmd_remove(a) -> None:
     m = load_meta(a.slug)
     if not a.yes:
@@ -284,6 +345,8 @@ def main() -> None:
     s.set_defaults(f=cmd_search)
     s = sub.add_parser("make-skill"); s.add_argument("slug"); s.set_defaults(f=cmd_make_skill)
     s = sub.add_parser("remove"); s.add_argument("slug"); s.add_argument("--yes", action="store_true"); s.set_defaults(f=cmd_remove)
+    s = sub.add_parser("resplit"); s.add_argument("slug"); s.add_argument("--toc", required=True)
+    s.add_argument("--offset", type=int, default=0); s.set_defaults(f=cmd_resplit)
     sub.add_parser("index").set_defaults(f=lambda a: (rebuild_index(), print("INDEX.md обновлён")))
     a = p.parse_args()
     a.f(a)

@@ -131,5 +131,21 @@ class CliTests(unittest.TestCase):
         self.assertFalse((self.repo / ".claude/skills/peregovory").exists())
 
 
+    def test_resplit(self):
+        book = self.repo / "b.txt"
+        book.write_text(chapters_text(), encoding="utf-8")
+        self.run_cli("import", str(book), "--slug", "b")
+        full = self.repo / "library/b/text/full.txt"
+        full.write_text("".join(f"\n[[page {p}]]\nстраница {p} " + PARA for p in range(1, 9)), encoding="utf-8")
+        toc = self.repo / "toc.txt"
+        toc.write_text("# Часть 1\nПервая | 2\nВторая | 5\n", encoding="utf-8")
+        out = json.loads(self.run_cli("resplit", "b", "--toc", str(toc), "--offset", "1").stdout)
+        self.assertEqual(out["chapters"], 3)  # начало + 2 главы
+        meta = json.loads((self.repo / "library/b/book.json").read_text())
+        self.assertEqual([c["pages"] for c in meta["chapters"]], [[1, 2], [3, 5], [6, 8]])
+        self.assertEqual(meta["chapters"][1]["part"], "Часть 1")
+        self.assertFalse((self.repo / "library/b/text/04.txt").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
