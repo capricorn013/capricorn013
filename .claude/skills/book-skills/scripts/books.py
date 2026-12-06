@@ -229,7 +229,7 @@ def cmd_make_skill(a) -> None:
     m = load_meta(a.slug)
     book = LIBRARY / m["slug"]
     if not (book / "SKILL.md").exists():
-        sys.exit("Сначала нужен конспект (library/<slug>/SKILL.md). Попросите Claude: /books notes " + m["slug"])
+        sys.exit("Сначала нужен конспект (library/<slug>/SKILL.md). Попросите Claude: /book-skills notes " + m["slug"])
     target = repo_root() / ".claude" / "skills" / m["slug"]
     target.mkdir(parents=True, exist_ok=True)
     head = (book / "SKILL.md").read_text(encoding="utf-8").split("---")
@@ -237,8 +237,8 @@ def cmd_make_skill(a) -> None:
     (target / "SKILL.md").write_text(
         f"---\nname: {m['slug']}\ndescription: {desc}\nargument-hint: \"[тема | chNN | ideas | skills | negotiation | <линза> | apply <ситуация> | quiz]\"\n---\n\n"
         f"Книга «{m['title']}». База знаний: `library/{m['slug']}/`.\n\n"
-        f"Прочитай `library/{m['slug']}/SKILL.md` и действуй по нему. Режимы (линзы) — как в навыке `/books`: "
-        f"готовые лежат в `library/{m['slug']}/lenses/`, новые строй по шаблонам `.claude/skills/books/lenses/`.\n",
+        f"Прочитай `library/{m['slug']}/SKILL.md` и действуй по нему. Режимы (линзы) — как в навыке `/book-skills`: "
+        f"готовые лежат в `library/{m['slug']}/lenses/`, новые строй по шаблонам `.claude/skills/book-skills/lenses/`.\n",
         encoding="utf-8")
     print(f"Создан навык /{m['slug']} → {target.relative_to(repo_root())}. Появится в новой сессии.")
 

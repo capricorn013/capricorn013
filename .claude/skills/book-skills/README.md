@@ -1,26 +1,26 @@
-# Навык `/books`: своя библиотека книг для Claude
+# Навык `/book-skills` (Book Skills): своя библиотека книг для Claude
 
 Своя версия идеи book-to-skill. Весь код написан с нуля и лежит здесь. Он использует только стандартную библиотеку Python, ничего не скачивает и не ходит в сеть.
 
 ## Как пользоваться
 
 ```
-/books add ~/Downloads/voss-never-split.epub voss --author "Крис Восс" --tags переговоры
-/books list
-/books voss                       # обзор книги и доступные режимы
-/books voss ideas                 # основные мысли автора
-/books voss skills                # практические навыки с упражнениями
-/books voss negotiation           # переговоры: тактики, готовые фразы, разбор ситуаций
-/books voss cheatsheet            # шпаргалка на страницу
-/books voss quotes                # цитаты с главами и страницами
-/books voss quiz                  # проверить себя
-/books voss apply «босс не даёт повышение»   # применить к своей ситуации
-/books voss ch05                  # глава 5
-/books voss эмпатия               # найти тему в книге
-/books search «как отвечать на отказ»        # по всем книгам сразу
-/books compare voss cialdini убеждение       # сравнить авторов
-/books lens add sales             # создать свой режим
-/books skill voss                 # отдельная команда /voss
+/book-skills add ~/Downloads/voss-never-split.epub voss --author "Крис Восс" --tags переговоры
+/book-skills list
+/book-skills voss                       # обзор книги и доступные режимы
+/book-skills voss ideas                 # основные мысли автора
+/book-skills voss skills                # практические навыки с упражнениями
+/book-skills voss negotiation           # переговоры: тактики, готовые фразы, разбор ситуаций
+/book-skills voss cheatsheet            # шпаргалка на страницу
+/book-skills voss quotes                # цитаты с главами и страницами
+/book-skills voss quiz                  # проверить себя
+/book-skills voss apply «босс не даёт повышение»   # применить к своей ситуации
+/book-skills voss ch05                  # глава 5
+/book-skills voss эмпатия               # найти тему в книге
+/book-skills search «как отвечать на отказ»        # по всем книгам сразу
+/book-skills compare voss cialdini убеждение       # сравнить авторов
+/book-skills lens add sales             # создать свой режим
+/book-skills skill voss                 # отдельная команда /voss
 ```
 
 Можно писать и обычными словами: «дай главные мысли из книги Восса».
@@ -47,7 +47,7 @@
 
 ### Структура
 ```
-.claude/skills/books/          ← сам навык
+.claude/skills/book-skills/          ← сам навык
   SKILL.md                     ← инструкции для Claude (маршрутизация команд)
   scripts/books.py             ← каталог: import/list/show/status/search/make-skill/remove/index
   scripts/extractors.py        ← извлечение текста и деление на главы
@@ -64,9 +64,9 @@ library/                       ← ваши книги
 
 ## Отличия от оригинального book-to-skill
 
-| Возможность | book-to-skill | `/books` |
+| Возможность | book-to-skill | `/book-skills` |
 |---|---|---|
-| Одна книга — один навык | ✓ | ✓ (`/books skill`) |
+| Одна книга — один навык | ✓ | ✓ (`/book-skills skill`) |
 | **Библиотека из многих книг, поиск по всем, сравнение** | — | ✓ |
 | **Режимы: мысли автора, навыки, переговоры, цитаты, тест, применение** | частично | ✓ |
 | **Свои режимы без программирования** | — | ✓ (`lenses/`) |
@@ -84,7 +84,7 @@ library/                       ← ваши книги
 - **Авторские права:** репозиторий публичный, поэтому `library/*/text/` в git не попадает. Конспекты с короткими цитатами сохраняются. Если сделать репозиторий приватным, тексты можно хранить в git: удалите строку в `library/.gitignore`.
 
 ## Как добавить свой режим
-Скопируйте `lenses/_template.md` в `lenses/<имя>.md` и опишите, что извлекать. Можно и проще: скажите Claude `/books lens add лидерство`. Режим сразу заработает для всех книг.
+Скопируйте `lenses/_template.md` в `lenses/<имя>.md` и опишите, что извлекать. Можно и проще: скажите Claude `/book-skills lens add лидерство`. Режим сразу заработает для всех книг.
 
 Идеи для режимов: `sales` (продажи), `leadership` (лидерство), `habits` (привычки, план на 30 дней), `kids` (объяснить ребёнку), `critique` (критика книги), `actions` (чек-лист действий), `mindmap` (карта идей в Mermaid).
 
@@ -97,5 +97,5 @@ library/                       ← ваши книги
 
 ## Тесты
 ```
-python3 -I -B -m unittest discover -s .claude/skills/books/tests -v
+python3 -I -B -m unittest discover -s .claude/skills/book-skills/tests -v
 ```

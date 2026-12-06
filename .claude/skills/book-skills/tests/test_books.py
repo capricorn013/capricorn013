@@ -1,4 +1,4 @@
-"""Тесты: python3 -I -m unittest discover -s .claude/skills/books/tests -v"""
+"""Тесты: python3 -I -m unittest discover -s .claude/skills/book-skills/tests -v"""
 
 import json
 import subprocess
