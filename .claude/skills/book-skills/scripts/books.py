@@ -12,6 +12,9 @@
   remove <slug> [--yes]                                            удалить книгу
   resplit <slug> --toc FILE [--offset N]                           перерезать главы по оглавлению
                                                                    (строки «Название | страница»)
+  group <slug> --pattern REGEX [--keep REGEX]                      склеить мелкие разделы в главы:
+                                                                   новая глава начинается с раздела,
+                                                                   чьё название подходит под REGEX
   index                                                            пересобрать library/INDEX.md
 
 Только стандартная библиотека. Сеть не используется.
@@ -304,6 +307,29 @@ def cmd_resplit(a) -> None:
                      ensure_ascii=False, indent=2))
 
 
+def cmd_group(a) -> None:
+    """Склеивает мелкие разделы (FB2/EPUB) в главы по шаблону заголовка."""
+    meta = load_meta(a.slug)
+    book = LIBRARY / meta["slug"]
+    start, keep = re.compile(a.pattern), re.compile(a.keep) if a.keep else None
+    groups: list[dict] = []
+    for c in meta["chapters"]:
+        path = book / c["file"]
+        if not path.exists():
+            sys.exit(f"Нет текста главы: {path}")
+        text = path.read_text(encoding="utf-8")
+        if not groups or start.search(c["title"]) or (keep and keep.search(c["title"])):
+            groups.append({"title": c["title"], "text": text})
+        elif keep and keep.search(groups[-1]["title"]):
+            groups.append({"title": c["title"], "text": text})
+        else:
+            groups[-1]["text"] += f"\n\n## {c['title']}\n\n" + text
+    toc = write_chapters(meta, groups)
+    rebuild_index()
+    print(json.dumps({"ok": True, "chapters": len(toc),
+                      "toc": [f"{c['n']}. {c['title']} ({c['words']} сл.)" for c in toc]}, ensure_ascii=False, indent=2))
+
+
 def cmd_remove(a) -> None:
     m = load_meta(a.slug)
     if not a.yes:
@@ -347,6 +373,8 @@ def main() -> None:
     s = sub.add_parser("remove"); s.add_argument("slug"); s.add_argument("--yes", action="store_true"); s.set_defaults(f=cmd_remove)
     s = sub.add_parser("resplit"); s.add_argument("slug"); s.add_argument("--toc", required=True)
     s.add_argument("--offset", type=int, default=0); s.set_defaults(f=cmd_resplit)
+    s = sub.add_parser("group"); s.add_argument("slug"); s.add_argument("--pattern", required=True)
+    s.add_argument("--keep"); s.set_defaults(f=cmd_group)
     sub.add_parser("index").set_defaults(f=lambda a: (rebuild_index(), print("INDEX.md обновлён")))
     a = p.parse_args()
     a.f(a)

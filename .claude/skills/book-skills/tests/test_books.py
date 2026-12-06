@@ -146,6 +146,17 @@ class CliTests(unittest.TestCase):
         self.assertEqual(meta["chapters"][1]["part"], "Часть 1")
         self.assertFalse((self.repo / "library/b/text/04.txt").exists())
 
+    def test_group(self):
+        sections = ["Аннотация", "Глава 1 Первая", "Подраздел А", "Глава 2 Вторая", "Подраздел Б", "Приложение"]
+        book = self.repo / "g.txt"
+        book.write_text("\n\n".join(f"# {t}\n\n{PARA}" for t in sections), encoding="utf-8")
+        self.run_cli("import", str(book), "--slug", "g")
+        out = json.loads(self.run_cli("group", "g", "--pattern", r"^Глава \d+", "--keep", "^Приложение").stdout)
+        self.assertEqual(out["chapters"], 4)
+        meta = json.loads((self.repo / "library/g/book.json").read_text())
+        self.assertEqual([c["title"] for c in meta["chapters"]], ["Аннотация", "Глава 1 Первая", "Глава 2 Вторая", "Приложение"])
+        self.assertIn("## Подраздел А", (self.repo / "library/g/text/02.txt").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
