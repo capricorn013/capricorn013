@@ -63,6 +63,9 @@ def library_dir() -> Path:
     home_repo = SKILL_DIR.parent.parent.parent
     if (home_repo / ".git").exists() and (home_repo / "library").is_dir():
         return home_repo / "library"
+    # навык загружен архивом (например, в чат claude.ai) вместе с библиотекой внутри
+    if (SKILL_DIR / "library").is_dir():
+        return SKILL_DIR / "library"
     for p in [Path.cwd(), *Path.cwd().parents]:
         if (p / ".git").exists():
             return p / "library"
