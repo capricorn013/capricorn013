@@ -1,4 +1,4 @@
-# Источники цен Dyson
+# Источники цен Dyson: Казахстан, Кыргызстан, Узбекистан
 
 Порядок — по важности. Если сайт не открывается (403, капча, пустая страница) — пометь его в отчёте как «недоступен» и иди дальше; не подставляй цены из поисковой выдачи без пометки `источник: поиск`.
 
@@ -30,6 +30,22 @@
 | Elsooda.kg | маркетплейс | https://www.elsooda.kg/ поиск «Dyson» |
 | market.o.kg | маркетплейс | https://market.o.kg/ поиск «Dyson» |
 
+## Узбекистан (UZS, сум)
+
+| Магазин | Тип | Где смотреть |
+|---|---|---|
+| Dyson Uzbekistan | официальный дистрибьютор | https://dyson-uzbekistan.uz/ — блок «DYSON SPECIAL PRICE» на главной, разделы /shop/ |
+| dyson by Diva | магазины Dyson (Узбекистон Овози 21, Tashkent City Mall) | https://t.me/s/dysonuzb |
+| Asaxiy | маркетплейс | https://asaxiy.uz/ru/product/bytovaya-tehnika/brand=dyson |
+| Texnomart | сеть | https://texnomart.uz/ru/katalog/dyson/ (цены грузятся скриптом — при пустой странице поиск `site:texnomart.uz Dyson`) |
+| Uzum Market | маркетплейс | https://uzum.uz/ru/category/ukladka-volos-dyson |
+| Mediapark | сеть | https://mediapark.uz/ поиск «Dyson» |
+| Malika (onmalika.uz) | магазин | https://onmalika.uz/brands/dyson/ |
+| Rebus.uz | магазин | https://rebus.uz/catalog/dyson/ |
+| Openshop, CA Store, Olcha, Radius, Tezz, Mionline | магазины | поиск `site:<домен> Dyson` |
+
+⚠️ На Uzum и Asaxiy рядом с оригиналами продают подделки («lux copy», «аналог», Airwrap за 200–2 000 тыс. сум). Такие строки не записывай: `report.py check` ругается на «copy/копия/аналог» в названии. Зачёркнутая цена на маркетплейсах часто завышена (20 000 000 → 8 990 000) — скидку записывай, но в «Главном» не выдавай за реальную.
+
 Не собирай: lalafo.kg, olx.kz, krisha и другие доски объявлений (б/у и частные лица) — только если пользователь прямо попросит, и тогда отдельной пометкой `б/у`.
 
 ## Акции в соцсетях
@@ -38,4 +54,5 @@ Instagram-посты магазинов (например, #акция #дайс
 ## Курсы валют
 - KZT: Нацбанк РК — https://nationalbank.kz/ru/exchangerates/ezhednevnye-oficialnye-rynochnye-kursy-valyut
 - KGS: Нацбанк КР — https://www.nbkr.kg/
+- UZS: ЦБ Узбекистана — https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/<ГГГГ-ММ-ДД>/ (JSON, поле Rate)
 Если не открылись — возьми курс из поиска и укажи источник и дату.

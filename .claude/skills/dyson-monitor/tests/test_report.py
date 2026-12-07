@@ -8,7 +8,8 @@ import tempfile
 SCRIPT = pathlib.Path(__file__).resolve().parent.parent / "scripts" / "report.py"
 HEAD = "date,country,retailer,url,category,model_key,product_name,variant,price,old_price,currency,promo,promo_until,in_stock,source,notes\n"
 RATES = ("{d},,_rate,https://x,,_rate,,,450,,KZT,,,,сайт,\n"
-         "{d},,_rate,https://y,,_rate,,,90,,KGS,,,,сайт,\n")
+         "{d},,_rate,https://y,,_rate,,,90,,KGS,,,,сайт,\n"
+         "{d},,_rate,https://z,,_rate,,,12000,,UZS,,,,сайт,\n")
 OLD = HEAD + RATES.format(d="2026-12-01") + (
     "2026-12-01,KZ,Kaspi,https://a,hair,Airwrap i.d.,HS08,red,300000,,KZT,,,да,сайт,\n"
     "2026-12-01,KG,Login.kg,https://b,hair,Airwrap i.d.,HS08,AS,45000,,KGS,,,да,сайт,\n"
@@ -16,8 +17,10 @@ OLD = HEAD + RATES.format(d="2026-12-01") + (
 NEW = HEAD + RATES.format(d="2026-12-07") + (
     "2026-12-07,KZ,Kaspi,https://a,hair,Airwrap i.d.,HS08,red,270000,300000,KZT,скидка 10%,2026-12-31,да,сайт,\n"
     "2026-12-07,KG,Login.kg,https://b,hair,Airwrap i.d.,HS08,AS,47000,,KGS,,,да,сайт,\n"
+    "2026-12-07,UZ,Asaxiy,https://e,hair,Airwrap i.d.,HS08,Kazan,6600000,,UZS,,,да,сайт,\n"
     "2026-12-07,KZ,Mechta,https://d,hair,Airwrap i.d.,баннер,,,,KZT,выгода до 60 000 ₸,2026-12-31,да,поиск,\n")
-BAD = HEAD + "2026-12-07,KZ,X,,hair,V8,,,100 000,500000,KGS,,,да,сайт,\n"
+BAD = HEAD + ("2026-12-07,KZ,X,,hair,V8,,,100 000,500000,KGS,,,да,сайт,\n"
+              "2026-12-07,UZ,Asaxiy,https://f,hair,Airwrap i.d.,Фен-стайлер Dyson 5 в 1 lux copy,,239000,,UZS,,,да,сайт,\n")
 
 
 def run(*args):
@@ -35,7 +38,7 @@ with tempfile.TemporaryDirectory() as d:
 
     r = run("check", str(d / "bad.csv"))
     assert r.returncode == 1
-    for needle in ("валюта KGS", "нет ссылки", "скидка больше 66%"):
+    for needle in ("валюта KGS", "нет ссылки", "скидка больше 66%", "похоже на подделку"):
         assert needle in r.stdout, (needle, r.stdout)
 
     r = run("summary", str(d / "2026-12-07.csv"))
@@ -46,5 +49,8 @@ with tempfile.TemporaryDirectory() as d:
     assert "45 000 сом → 47 000 сом (+4%)" in out, out        # подорожало
     assert "выгода до 60 000 ₸" in out                        # акция без цены
     assert "Technodom V8" in out                              # пропал из продажи
-    assert "| Airwrap i.d. | 270 000 ₸ | Kaspi | 47 000 сом | Login.kg | 600 $ | 522 $ | KG на 13% |" in out, out
+    row = ("| Airwrap i.d. | 270 000 ₸ (600 $)<br>Kaspi | 47 000 сом (522 $)<br>Login.kg | "
+           "6 600 000 сум (550 $)<br>Asaxiy | **KG**, на 13% дешевле, чем в KZ |")
+    assert row in out, out
+    assert "Узбекистан: 1 предложений" in out
 print("OK")

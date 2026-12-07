@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Проверка и сводка цен Dyson (Казахстан / Кыргызстан).
+"""Проверка и сводка цен Dyson (Казахстан / Кыргызстан / Узбекистан).
 
 Только стандартная библиотека Python.
 
   report.py check   <файл.csv>
-  report.py summary <файл.csv> [--prev <старый.csv>] [--kzt <курс>] [--kgs <курс>] [-o out.md]
+  report.py summary <файл.csv> [--prev <старый.csv>] [--kzt <курс>] [--kgs <курс>] [--uzs <курс>] [-o out.md]
 
---kzt / --kgs — сколько тенге / сомов за 1 USD. Если не указаны, берутся из
+--kzt / --kgs / --uzs — сколько тенге / сомов / сумов за 1 USD. Если не указаны, берутся из
 строк CSV с retailer = "_rate" (см. SKILL.md), иначе пересчёт в $ пропускается.
 Если --prev не указан, ищется предыдущий CSV в той же папке (по имени-дате).
 """
@@ -21,8 +21,8 @@ COLUMNS = [
     "promo", "promo_until", "in_stock", "source", "notes",
 ]
 REQUIRED = ["date", "country", "retailer", "model_key", "price", "currency"]
-CURRENCY = {"KZ": "KZT", "KG": "KGS"}
-COUNTRY_NAME = {"KZ": "Казахстан", "KG": "Кыргызстан"}
+CURRENCY = {"KZ": "KZT", "KG": "KGS", "UZ": "UZS"}
+COUNTRY_NAME = {"KZ": "Казахстан", "KG": "Кыргызстан", "UZ": "Узбекистан"}
 
 
 def num(value):
@@ -77,7 +77,7 @@ def check(rows):
             if not r.get(c):
                 problems.append(f"{where}: пусто в «{c}»")
         if r.get("country") not in CURRENCY:
-            problems.append(f"{where}: country должна быть KZ или KG")
+            problems.append(f"{where}: country должна быть KZ, KG или UZ")
         elif r.get("currency") and r["currency"].upper() != CURRENCY[r["country"]]:
             problems.append(f"{where}: валюта {r['currency']} не совпадает со страной {r['country']}")
         if r.get("price") and r["_price"] is None:
@@ -86,6 +86,9 @@ def check(rows):
             problems.append(f"{where}: старая цена меньше новой")
         if r["_price"] and r["_old"] and r["_old"] > r["_price"] * 3:
             problems.append(f"{where}: скидка больше 66% — проверь, не ошибка ли")
+        name = (r.get("product_name", "") + " " + r.get("notes", "")).lower()
+        if any(w in name for w in ("copy", "копия", "реплик", "аналог", "1:1")):
+            problems.append(f"{where}: похоже на подделку («{r.get('product_name')}») — не записывай такие строки")
         if not r.get("url"):
             problems.append(f"{where}: нет ссылки (url) — цену нельзя проверить")
         key = (r.get("country"), r.get("retailer"), r.get("model_key"), r.get("variant"), r.get("product_name"))
@@ -99,7 +102,7 @@ def fmt(value, currency=""):
     if value is None:
         return "—"
     text = f"{value:,.0f}".replace(",", " ")
-    sign = {"KZT": " ₸", "KGS": " сом", "USD": " $"}.get(currency.upper(), "")
+    sign = {"KZT": " ₸", "KGS": " сом", "UZS": " сум", "USD": " $"}.get(currency.upper(), "")
     return text + sign
 
 
@@ -157,7 +160,7 @@ def summary(items, rates, prev_items, prev_name):
     out = []
     dates = sorted({r["date"] for r in items if r.get("date")})
     out.append(f"# Цены и акции Dyson — {', '.join(dates) or 'без даты'}\n")
-    for cc in ("KZ", "KG"):
+    for cc in CURRENCY:
         n = sum(1 for r in items if r["country"] == cc)
         shops = len({r["retailer"] for r in items if r["country"] == cc})
         out.append(f"- {COUNTRY_NAME[cc]}: {n} предложений, {shops} магазинов")
@@ -187,21 +190,27 @@ def summary(items, rates, prev_items, prev_name):
     best = best_by_model(items)
     models = sorted({m for _, m in best})
     out.append("## Лучшая цена по модели (в наличии)\n")
-    out.append("| Модель | Казахстан | Магазин KZ | Кыргызстан | Магазин KG | KZ в $ | KG в $ | Где дешевле |")
-    out.append("|---|---|---|---|---|---|---|---|")
+    out.append("Цена в местной валюте, в скобках — в долларах по курсу Нацбанка; ниже — магазин.\n")
+    out.append("| Модель | " + " | ".join(COUNTRY_NAME.values()) + " | Где дешевле всего |")
+    out.append("|---|" + "---|" * len(COUNTRY_NAME) + "---|")
     for m in models:
-        kz, kg = best.get(("KZ", m)), best.get(("KG", m))
-        kz_usd = kz["_price"] / rates["KZT"] if kz and rates.get("KZT") else None
-        kg_usd = kg["_price"] / rates["KGS"] if kg and rates.get("KGS") else None
+        cells, usd = [], {}
+        for cc, cur in CURRENCY.items():
+            r = best.get((cc, m))
+            if not r:
+                cells.append("—")
+                continue
+            u = r["_price"] / rates[cur] if rates.get(cur) else None
+            if u:
+                usd[cc] = u
+            cells.append(f"{fmt(r['_price'], cur)}" + (f" ({fmt(u, 'USD')})" if u else "") + f"<br>{r['retailer']}")
         cheaper = "—"
-        if kz_usd and kg_usd:
-            diff = abs(kz_usd - kg_usd) / max(kz_usd, kg_usd) * 100
-            cheaper = ("KZ" if kz_usd < kg_usd else "KG") + f" на {diff:.0f}%"
-        out.append(
-            f"| {m} | {fmt(kz and kz['_price'], 'KZT')} | {kz['retailer'] if kz else '—'} | "
-            f"{fmt(kg and kg['_price'], 'KGS')} | {kg['retailer'] if kg else '—'} | "
-            f"{fmt(kz_usd, 'USD')} | {fmt(kg_usd, 'USD')} | {cheaper} |"
-        )
+        if len(usd) >= 2:
+            lo = min(usd, key=usd.get)
+            hi = max(usd, key=usd.get)
+            diff = (1 - usd[lo] / usd[hi]) * 100
+            cheaper = f"**{lo}**, на {diff:.0f}% дешевле, чем в {hi}"
+        out.append(f"| {m} | " + " | ".join(cells) + f" | {cheaper} |")
     out.append("")
 
     # 3. Изменения
@@ -248,6 +257,7 @@ def main():
     s.add_argument("--prev")
     s.add_argument("--kzt", type=float, help="тенге за 1 USD")
     s.add_argument("--kgs", type=float, help="сомов за 1 USD")
+    s.add_argument("--uzs", type=float, help="сумов за 1 USD")
     s.add_argument("-o", "--out")
     args = ap.parse_args()
 
@@ -265,6 +275,8 @@ def main():
         rates["KZT"] = args.kzt
     if args.kgs:
         rates["KGS"] = args.kgs
+    if args.uzs:
+        rates["UZS"] = args.uzs
     prev_path = args.prev or find_prev(args.csv)
     prev_items = split_rates(load(prev_path))[1] if prev_path else None
     text = summary(items, rates, prev_items, pathlib.Path(prev_path).name if prev_path else None)
