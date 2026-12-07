@@ -1,0 +1,41 @@
+date,country,retailer,url,category,model_key,product_name,variant,price,old_price,currency,promo,promo_until,in_stock,source,notes
+2026-12-07,,_rate,https://nationalbank.kz/ru/exchangerates/ezhednevnye-oficialnye-rynochnye-kursy-valyut,,_rate,,,459.1,,KZT,,,,сайт,1 USD
+2026-12-07,,_rate,https://www.nbkr.kg/index.jsp?lang=RUS,,_rate,,,87.45,,KGS,,,,сайт,1 USD
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-airwrap-id-hs08-straight-wavy-stailer-krasnyi-160570267/,hair,Airwrap i.d.,Dyson Airwrap id HS08 Straight Wavy,красный,309990,,KZT,,,да,сайт,рассрочка 13 160 ₸/мес
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-hs08-vinca-blue-topaz-stailer-sinii-oranzhevyi-132788150/,hair,Airwrap i.d.,Dyson HS08 Vinca blue/Topaz,синий/оранжевый,369990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-airwrap-straight-wavy-hs09-co-anda-2x-stailer-mednyi-179657389/,hair,Airwrap Coanda 2x,Dyson Airwrap Straight+Wavy HS09 Co-anda 2X,медный,419990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-hd16-supersonic-nural-fen-rozovyi-jantarnyi-149709042/,hair,Supersonic Nural,Dyson HD16 Supersonic Nural,розовый/янтарный,279990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-hd19-supersonic-travel-kompaktnyi-fen-rozovyi-167366251/,hair,Supersonic Travel,Dyson HD19 Supersonic Travel,розовый,169990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-ht01-fen-vyprjamitel-rozovyi-117155898/,hair,Airstrait,Dyson HT01 фен-выпрямитель,розовый,269990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-airstrait-ht03-fen-vyprjamitel-rozovyi-179746537/,hair,Airstrait HT03,Dyson Airstrait HT03,розовый,269990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-corrale-hs07-utjuzhok-116502143/,hair,Corrale,Dyson Corrale HS07,,269990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-corrale-coolshine-ht02-utjuzhok-182716713/,hair,Corrale CoolShine,Dyson Corrale CoolShine HT02,,169990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-v11-sv51-advanced-chernyi-fioletovyi-138210809/,vacuum,V11,Dyson V11 SV51 Advanced,черный/фиолетовый,299990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-v15-detect-absolute-sv47-serebristyi-158108639/,vacuum,V15 Detect,Dyson V15 Detect Absolute SV47,серебристый,409990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-v15s-detect-submarine-serebristyi-114424216/,vacuum,V15s Detect Submarine,Dyson V15s Detect Submarine,серебристый,519990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-v16-sv53-piston-animal-mul-tikolor-150017411/,vacuum,V16 Piston Animal,Dyson V16 SV53 Piston Animal,,469990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/dyson-ds60-piston-animal-submarine-chernyi-bronzovyi-142575747/,vacuum,V16 Piston Animal Submarine,Dyson DS60 Piston Animal Submarine,черный/бронзовый,539990,,KZT,,,да,сайт,
+2026-12-07,KZ,Kaspi (Dyson.kz),https://kaspi.kz/shop/p/ochistitel-vozduha-dyson-humidify-cool-ph2-de-nox-ph05-zolotistyi-140056308/,air,Purifier Humidify+Cool,Dyson Humidify+Cool PH2 De-NOx PH05,золотистый,479990,,KZT,,,да,сайт,ранее в поиске было 269 990 ₸ (242 991 с бонусами) — проверить
+2026-12-07,KZ,Technodom,https://www.technodom.kz/p/vertikalnyy-pylesos-dyson-sv-25-absolute-v8-269681,vacuum,V8,Dyson SV-25 Absolute (V8),,249990,,KZT,,,да,сайт,
+2026-12-07,KZ,Technodom,https://www.technodom.kz/p/vertikalnyj-pylesos-dyson-sv-27-absolute-v10-269142,vacuum,V10,Dyson SV-27 Absolute (V10),,269990,,KZT,,,да,сайт,
+2026-12-07,KZ,Technodom,https://www.technodom.kz/p/pylesos-vertikalnyj-dyson-v11-sv28-absolute-269554,vacuum,V11,Dyson V11 SV28 Absolute,,279990,349990,KZT,скидка 20%,,да,сайт,
+2026-12-07,KZ,Technodom,https://www.technodom.kz/p/vertikalnyj-pylesos-dyson-v11-sv51-advanced-298626,vacuum,V11,Dyson V11 SV51 Advanced,Advanced,299990,,KZT,,,да,сайт,
+2026-12-07,KZ,Technodom,https://www.technodom.kz/p/vertikalnyy-pylesos-dyson-sv-20-v-12-detect-slim-absolute-254553,vacuum,V12 Detect Slim,Dyson SV-20 V12 Detect Slim Absolute,SV20,299990,369990,KZT,скидка 19%,,да,сайт,
+2026-12-07,KZ,Technodom,https://www.technodom.kz/p/pylesos-vertikalnyj-dyson-v12-sv46-detect-slim-absolute-277531,vacuum,V12 Detect Slim,Dyson V12 SV46 Detect Slim Absolute,SV46,359990,,KZT,,,да,сайт,
+2026-12-07,KZ,Technodom,https://www.technodom.kz/p/pylesos-vertikalnyj-dyson-v15-sv47-detect-absolute-280275,vacuum,V15 Detect,Dyson V15 SV47 Detect Absolute,,409990,,KZT,,,да,сайт,
+2026-12-07,KZ,Technodom,https://www.technodom.kz/p/vertikalnyj-pylesos-dyson-v16-sv53-piston-animal-298625,vacuum,V16 Piston Animal,Dyson V16 SV53 Piston Animal,,469990,,KZT,,,да,сайт,
+2026-12-07,KZ,Technodom,https://www.technodom.kz/p/vertikalniy-pylesos-dyson-v16-sv53-piston-animal-submarine-299311,vacuum,V16 Piston Animal Submarine,Dyson V16 SV53 Piston Animal Submarine,,539990,,KZT,,,да,сайт,
+2026-12-07,KZ,Technodom,https://www.technodom.kz/catalog/posudomoechnaja-tehnika/bytovaja-tehnika/uhod-za-domom/f/brands/dyson,vacuum,Gen5detect,Dyson GEN5 SV23 Detect Absolute,,519990,,KZT,,,да,сайт,
+2026-12-07,KZ,Mechta,https://www.mechta.kz/brands/dyson/,hair,Airwrap i.d.,Стайлеры Dyson Airwrap i.d. (акция),,,,KZT,выгода до 60 000 ₸,2026-12-31,да,поиск,цена не видна: сайт грузится скриптом; акция 02.12–31.12.26
+2026-12-07,KG,Login.kg,https://login.kg/produkciya-dyson/stajler-dyson-airwrap-hs08-as,hair,Airwrap i.d.,Стайлер Dyson Airwrap HS08 AS,Amber Silk,45900,,KGS,,,да,сайт,рассрочка от 4 500 сом/мес
+2026-12-07,KG,Login.kg,https://login.kg/produkciya-dyson/stajler-dyson-airwrap-long-hs09-cat,hair,Airwrap Coanda 2x,Стайлер Dyson Airwrap Long HS09 CAT,CAT,55500,,KGS,,,да,сайт,
+2026-12-07,KG,Login.kg,https://login.kg/produkciya-dyson/uhod-za-volosami-dyson/vypryamitel-dlya-volos-dyson-ht01-vlpdrdp,hair,Airstrait,Dyson Airstrait HT01 CPRG,Ceramic Pink/Rose Gold,34500,,KGS,,,да,сайт,
+2026-12-07,KG,Login.kg,https://login.kg/produkciya-dyson/besprovodnoj-pylesos-dyson-v12-detect-slim-submarine,vacuum,V12 Detect Slim,Dyson V12 Detect Slim Submarine,Submarine,54500,,KGS,,,да,сайт,
+2026-12-07,KG,Login.kg,https://login.kg/besprovodnoy-pylesos-dyson-piston-animal-submarine-ds60-sv53-a-v16,vacuum,V16 Piston Animal,Dyson Piston Animal DS60 (SV53-A) V16,,76500,,KGS,,,да,сайт,
+2026-12-07,KG,Login.kg,https://login.kg/produkciya-dyson/besprovodnoj-pylesos-dyson-piston-animal-submarine-ds60,vacuum,V16 Piston Animal Submarine,Dyson Piston Animal Submarine DS60,,78900,,KGS,,,да,сайт,
+2026-12-07,KG,Login.kg,https://login.kg/produkciya-dyson/uvlazhnitel-i-ochistitel-vozduha-dyson-purifier-humidify-cool-ph05,air,Purifier Humidify+Cool,Dyson Purifier Humidify+Cool PH05,,75500,,KGS,,,нет,сайт,последняя цена
+2026-12-07,KG,Softech.kg,https://softech.kg/stailer-dyson-airwrap-long-hs09-jpl-hs09/,hair,Airwrap Coanda 2x,Стайлер Dyson Airwrap Long HS09 JPL,Jasper Plum,55500,,KGS,,,да,сайт,
+2026-12-07,KG,Softech.kg,https://softech.kg/stailer-dyson-airwrap-hs08-as-hs08/,hair,Airwrap i.d.,Стайлер Dyson Airwrap HS08 AS,Amber Silk,45900,,KGS,,,да,сайт,
+2026-12-07,KG,Softech.kg,https://softech.kg/stajler-dyson-airwrap-hs05-complete-long-strawberry-bronze-blush-pink-sbbp/,hair,Airwrap Complete Long,Стайлер Dyson Airwrap HS05 SBBP,Strawberry Bronze/Blush Pink,45900,,KGS,,,да,сайт,
+2026-12-07,KG,Softech.kg,https://softech.kg/vyprjamitel-dlja-volos-dyson-ht01-sbbp/,hair,Airstrait,Выпрямитель Dyson HT01 SBBP,Strawberry Bronze/Blush Pink,39900,,KGS,,,под заказ,сайт,уточните наличие
+2026-12-07,KG,Sulpak.kg,https://www.sulpak.kg/g/fen-shchetki-dyson-601848-01,hair,Airwrap i.d.,Стайлер Dyson Airwrap id HS08 601848-01,розовое золото,69890,,KGS,,,да,поиск,страница каталога не проверена
