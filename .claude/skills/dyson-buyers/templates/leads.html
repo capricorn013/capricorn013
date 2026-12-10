@@ -49,18 +49,32 @@ input[type=search]{font:inherit;font-size:16px;width:100%;min-height:44px;paddin
 .empty{padding:40px 0;color:var(--mute)}
 footer{color:var(--mute);font-size:14px}
 svg{width:18px;height:18px;flex:none}
+.card{border-left:6px solid transparent}
+.card[data-st="написал"]{border-left-color:#3d7bfd}.card[data-st="прочитал"]{border-left-color:#f29900}
+.card[data-st="ответил"]{border-left-color:#1e9e55}.card[data-st="отказ"]{border-left-color:#8a8a86}
+.stbox{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.stlab{font-size:13px;color:var(--mute)}
+.sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
+.st{font:inherit;font-size:14px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 6px}
+.st:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.st[aria-pressed=true]{color:#fff;border-color:transparent;font-weight:700}
+.st[data-s=""][aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.st[data-s="написал"][aria-pressed=true]{background:#3d7bfd}.st[data-s="прочитал"][aria-pressed=true]{background:#f29900;color:#111}
+.st[data-s="ответил"][aria-pressed=true]{background:#1e9e55}.st[data-s="отказ"][aria-pressed=true]{background:#8a8a86}
+.sync{font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
 <header class="band">
   <h1>Байеры Dyson</h1>
-  <p class="sub" id="sub">Нажмите кнопку на карточке — профиль откроется в приложении.</p>
+  <p class="sub" id="sub">Нажмите кнопку на карточке — профиль откроется в приложении. Внизу карточки отмечайте, что с сообщением: отправили, прочитано, ответили.</p>
 </header>
 <div class="bar">
   <div class="row" id="countries"></div>
   <div class="row" id="platforms"></div>
+  <div class="row" id="statuses"></div>
   <input type="search" id="q" placeholder="Ник, город, модель…" aria-label="Поиск">
-  <div class="count" id="count"></div>
+  <div class="count"><span id="count"></span> <span class="sync" id="sync"></span></div>
 </div>
 <main class="band" style="padding-top:0"><div class="grid" id="list"></div></main>
 <footer class="band">Список собран из открытых профилей и каналов. Перед покупкой проверяйте продавца сами. Кнопки «Позвонить» работают на телефоне.</footer>
@@ -82,6 +96,24 @@ const ICON = {
   wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21l1.6-4.7A9 9 0 1 1 8 19.6z"/></svg>',
   dm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>'
 };
+const ST = [['', 'Не писал'], ['написал', 'Отправил'], ['прочитал', 'Прочитал'], ['ответил', 'Ответил'], ['отказ', 'Отказ']];
+const STN = Object.fromEntries(ST);
+const marks = {};
+try { Object.assign(marks, JSON.parse(localStorage.getItem('dyson-buyers-marks') || '{}')); } catch (e) {}
+const saveLocal = () => { try { localStorage.setItem('dyson-buyers-marks', JSON.stringify(marks)); } catch (e) {} };
+const baseSt = r => { const s = String(r.status || '').toLowerCase(); return s === 'новый' ? '' : (STN[s] !== undefined ? s : s === 'заказал' ? 'ответил' : ''); };
+const stOf = r => marks[r.key] ? marks[r.key].status : baseSt(r);
+const docId = k => String(k).replace(/[^A-Za-z0-9_-]/g, '_');
+let db = null;
+const setSync = t => { document.getElementById('sync').textContent = t; };
+const nowStr = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+function mark(key, status) {
+  marks[key] = {status, at: nowStr()};
+  saveLocal(); render();
+  if (db) db.collection('marks').doc(docId(key)).set({key, status, at: marks[key].at})
+    .then(() => setSync('· отметки сохранены на всех ваших устройствах'))
+    .catch(() => setSync('· не удалось сохранить в облако, отметка есть только в этом браузере'));
+}
 const nick = h => String(h || '').trim().replace(/^https?:\/\/[^/]+\/(s\/)?/, '').replace(/^@/, '').split(/[/?]/)[0];
 function profileUrl(r) {
   const n = nick(r.handle);
@@ -112,14 +144,14 @@ function contactLinks(r) {
 const days = d => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? null : Math.round((today - t) / 864e5); };
 const fmtDate = d => { const [y, m, dd] = d.split('-'); return dd + '.' + m + '.' + y; };
 
-let state = {country: 'all', platform: 'all', q: ''};
+let state = {country: 'all', platform: 'all', status: 'all', q: ''};
 try { Object.assign(state, JSON.parse(localStorage.getItem('dyson-buyers-filter') || '{}'), {q: ''}); } catch (e) {}
 
 function chips(el, items, key) {
   el.innerHTML = items.map(([v, t]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${state[key] === v}">${esc(t)}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; state[key] = b.dataset.v; save(); render(); };
 }
-function save() { try { localStorage.setItem('dyson-buyers-filter', JSON.stringify({country: state.country, platform: state.platform})); } catch (e) {} }
+function save() { try { localStorage.setItem('dyson-buyers-filter', JSON.stringify({country: state.country, platform: state.platform, status: state.status})); } catch (e) {} }
 
 function card(r) {
   const s = +r.score || 0, d = r.last_post ? days(r.last_post) : null;
@@ -128,17 +160,21 @@ function card(r) {
   const goods = [r.models, r.sample_prices].filter(Boolean).join(' · ');
   const fake = s === 0 && /копи|реплик|1:1|аналог/i.test(r.signals + ' ' + r.notes);
   const contacts = contactLinks(r);
-  return `<article class="card${s === 0 ? ' dim' : ''}">
+  const st = stOf(r), at = marks[r.key] && marks[r.key].at;
+  return `<article class="card${s === 0 ? ' dim' : ''}" data-st="${esc(st)}">
     <div class="top"><span>${esc(PN[r.platform] || r.platform)}</span><span class="score" title="Оценка ${s} из 5">${[1,2,3,4,5].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</span></div>
     <div><p class="handle">${esc(r.handle)}</p>${r.title ? `<p class="title">${esc(r.title)}</p>` : ''}</div>
     <div class="meta">${meta.map(x => `<span>${x}</span>`).join('')}</div>
     ${goods ? `<p class="goods">${esc(goods)}</p>` : ''}
     ${fake ? '<p class="warn">Похоже на копии — оригинал им, скорее всего, не нужен</p>' : ''}
     ${r.signals ? `<p class="sig">${esc(r.signals)}</p>` : ''}
-    ${r.status && r.status !== 'новый' ? `<span class="status">${esc(r.status)}</span>` : ''}
     <div class="acts">
       <a class="btn main" href="${esc(profileUrl(r))}" target="_blank" rel="noopener">${ICON[r.platform] || ICON.other}Открыть в ${esc(PN[r.platform] || 'браузере')}</a>
       ${contacts.length ? `<div class="contacts">${contacts.map(k => `<a class="btn alt" href="${esc(k.href)}" target="_blank" rel="noopener">${ICON[k.icon]}${esc(k.label)}</a>`).join('')}</div>` : ''}
+    </div>
+    <div class="stbox">
+      <span class="stlab">Сообщение${st && at ? ' · отмечено ' + esc(at) : ''}</span>
+      <div class="sts">${ST.map(([v, t]) => `<button class="st" data-k="${esc(r.key)}" data-s="${esc(v)}" aria-pressed="${st === v}">${esc(t)}</button>`).join('')}</div>
     </div>
   </article>`;
 }
@@ -146,16 +182,31 @@ function card(r) {
 function render() {
   chips(document.getElementById('countries'), [['all', 'Все страны'], ...Object.entries(CN)], 'country');
   chips(document.getElementById('platforms'), [['all', 'Все площадки'], ['instagram', 'Instagram'], ['telegram', 'Telegram'], ['tiktok', 'TikTok']], 'platform');
+  const cnt = {all: rows.length}; for (const r of rows) { const s = stOf(r); cnt[s] = (cnt[s] || 0) + 1; }
+  chips(document.getElementById('statuses'), [['all', 'Все статусы'], ...ST.map(([v, t]) => [v, t + ' · ' + (cnt[v] || 0)])], 'status');
   const q = state.q.toLowerCase();
   const list = rows.filter(r => (state.country === 'all' || r.country === state.country)
       && (state.platform === 'all' || r.platform === state.platform)
+      && (state.status === 'all' || stOf(r) === state.status)
       && (!q || [r.handle, r.title, r.city, r.models, r.sample_prices, r.contact, r.signals].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => (+b.score || 0) - (+a.score || 0) || String(b.last_post).localeCompare(String(a.last_post)));
   document.getElementById('list').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">Никого не нашлось — измените фильтр.</p>';
   document.getElementById('count').textContent = `Показано ${list.length} из ${rows.length}` + (DATA.today ? ` · список на ${fmtDate(DATA.today)}` : '');
 }
 document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+document.getElementById('list').addEventListener('click', e => { const b = e.target.closest('.st'); if (b) mark(b.dataset.k, b.dataset.s); });
 render();
+setSync('· отметки пока сохраняются в этом браузере');
+(async () => {
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { setSync('· отметки сохраняются только в этом браузере'); return; }
+  const timer = setTimeout(() => setSync('· облако отвечает медленно, отметки пока в этом браузере'), 10000);
+  db.collection('marks').onSnapshot(snap => {
+    clearTimeout(timer);
+    for (const d of snap.docs) { const v = d.data(); if (v && typeof v.key === 'string') marks[v.key] = {status: STN[v.status] !== undefined ? v.status : '', at: String(v.at || '')}; }
+    saveLocal(); setSync('· отметки сохраняются на всех ваших устройствах'); render();
+  }, () => { clearTimeout(timer); setSync('· облако недоступно, отметки сохраняются в этом браузере'); });
+})();
 }
 </script>
 </body>

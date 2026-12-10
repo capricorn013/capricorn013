@@ -7,6 +7,8 @@
   leads.py postdate <ссылка> [<ссылка> ...]   дата поста по ссылке на TikTok-видео или Instagram-пост/рилс
   leads.py html    [--master dyson-buyers/leads.csv] [--today ГГГГ-ММ-ДД] [-o dyson-buyers/leads.html]
                    страница-список с кнопками «Открыть в Instagram/Telegram/TikTok»
+  leads.py marks   <выгрузка.json> [--master ...]   перенести отметки со страницы (написал / прочитал / ответил / отказ)
+                   в колонку status; выгрузка — документы коллекции marks (JSON-массив или по объекту в строке)
 
 merge добавляет новых байеров и обновляет найденных повторно, но НЕ трогает
 колонки status и notes — их ведёт пользователь.
@@ -210,7 +212,7 @@ def summary(rows, today):
 
 
 TEMPLATE = pathlib.Path(__file__).resolve().parent.parent / "templates" / "leads.html"
-HTML_FIELDS = ("platform", "handle", "url", "country", "city", "title", "contact", "followers",
+HTML_FIELDS = ("key", "platform", "handle", "url", "country", "city", "title", "contact", "followers",
                "last_post", "models", "sample_prices", "signals", "score", "status", "notes")
 
 
@@ -218,6 +220,42 @@ def html_page(rows, today):
     data = {"today": today.isoformat(), "rows": [{k: r.get(k, "") for k in HTML_FIELDS} for r in rows]}
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return TEMPLATE.read_text(encoding="utf-8").replace("/*DATA*/", payload)
+
+
+MARK_STATUSES = {"": "новый", "написал": "написал", "прочитал": "прочитал", "ответил": "ответил", "отказ": "отказ"}
+
+
+def read_marks(text):
+    """Документы marks со страницы: JSON-массив или по JSON-объекту в строке; поля key, status, at (или внутри data)."""
+    text = text.strip()
+    try:
+        items = json.loads(text)
+        items = items if isinstance(items, list) else [items]
+    except ValueError:
+        items = []
+        for line in text.splitlines():
+            line = line.strip()
+            if line.startswith("{"):
+                try:
+                    items.append(json.loads(line))
+                except ValueError:
+                    pass
+    out = {}
+    for it in items:
+        d = it.get("data", it) if isinstance(it, dict) else {}
+        if isinstance(d, dict) and isinstance(d.get("key"), str) and d.get("status", "") in MARK_STATUSES:
+            out[d["key"]] = (MARK_STATUSES[d.get("status", "")], str(d.get("at", "")))
+    return out
+
+
+def apply_marks(rows, marks):
+    changed = 0
+    for r in rows:
+        m = marks.get(r["key"])
+        if m and r.get("status") != m[0]:
+            r["status"] = m[0]
+            changed += 1
+    return changed
 
 
 def main():
@@ -231,6 +269,9 @@ def main():
     pd.add_argument("urls", nargs="+")
     s = sub.add_parser("summary")
     s.add_argument("-o", "--out")
+    mk = sub.add_parser("marks")
+    mk.add_argument("json")
+    mk.add_argument("--master", default=DEFAULT_MASTER)
     h = sub.add_parser("html")
     h.add_argument("-o", "--out", default="dyson-buyers/leads.html")
     for p in (m, s, h):
@@ -242,6 +283,14 @@ def main():
         for u in args.urls:
             d = post_date(u)
             print(f"{d.isoformat() if d else 'не распознано'}\t{u}")
+        return
+
+    if args.cmd == "marks":
+        rows = load(args.master)
+        marks = read_marks(pathlib.Path(args.json).read_text(encoding="utf-8"))
+        n = apply_marks(rows, marks)
+        save(args.master, rows)
+        print(f"отметок в выгрузке: {len(marks)}, изменено статусов: {n} → {args.master}")
         return
 
     if args.cmd == "check":

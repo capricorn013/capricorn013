@@ -59,4 +59,13 @@ with tempfile.TemporaryDirectory() as d:
 
     r = run("postdate", "https://www.tiktok.com/@a/video/7557726052324265234", "https://www.instagram.com/p/DgIf9_GIimw/")
     assert "2025-10-05" in r.stdout and "2026-11-24" in r.stdout, r.stdout
+    # отметки со страницы → колонка status
+    (d / "marks.json").write_text('{"id":"x","data":{"key":"instagram:good_buyer","status":"прочитал","at":"2026-12-10 12:00"}}\n'
+                                  '{"id":"y","data":{"key":"telegram:fakeshop","status":"","at":"2026-12-10"}}\n', encoding="utf-8")
+    r = run("marks", str(d / "marks.json"), "--master", str(master))
+    assert r.returncode == 0, r.stdout + r.stderr
+    by = {r["key"]: r for r in csv.DictReader(open(master, encoding="utf-8"))}
+    assert by["instagram:good_buyer"]["status"] == "прочитал" and by["telegram:fakeshop"]["status"] == "новый"
+    assert by["instagram:good_buyer"]["notes"] == "ждём ответ"
+
 print("OK")
