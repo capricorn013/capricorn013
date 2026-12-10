@@ -50,8 +50,9 @@ argument-hint: "[all | kz | kg | uz | telegram | instagram | tiktok | update | l
    - `origin`: откуда везёт (ОАЭ, Корея…); `signals`: почему это байер; `source`: `сайт` или `поиск`
 6. `leads.py check dyson-buyers/found-<сегодня>.csv` — исправь замечания до нуля.
 7. `leads.py merge dyson-buyers/found-<сегодня>.csv` — добавит новых и обновит старых (status/notes пользователя сохранятся).
-8. `leads.py summary -o dyson-buyers/leads.md`.
-9. В чат: сколько найдено по странам, топ-5 по score в каждой стране (ник, площадка, контакт, почему интересен), и путь к `leads.md`.
+8. `leads.py summary -o dyson-buyers/leads.md` и `leads.py html -o dyson-buyers/leads.html` — страница-список с кнопками «Открыть в Instagram/Telegram/TikTok», «Написать в Direct», звонок и WhatsApp.
+   - Страница опубликована как артефакт «Байеры Dyson» (slug `0d0ff224-4487-40c3-890c-fb45aa978838`). После сбора опубликуй `leads.html` заново в тот же slug (как `index.html`) — ссылка у пользователя не изменится.
+9. В чат: сколько найдено по странам, топ-5 по score в каждой стране (ник, площадка, контакт, почему интересен), путь к `leads.md` и ссылку на страницу-список.
 
 ## Работа со списком
 - Пользователь отмечает в `leads.csv` колонку `status`: `новый` → `написал` → `ответил` → `заказал` / `отказ`. На вопрос «кому я ещё не писал» — фильтруй по `status`.

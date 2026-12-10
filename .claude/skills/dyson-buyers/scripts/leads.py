@@ -5,6 +5,8 @@
   leads.py merge   <находки.csv> [--master dyson-buyers/leads.csv] [--today ГГГГ-ММ-ДД]
   leads.py summary [--master dyson-buyers/leads.csv] [--today ГГГГ-ММ-ДД] [-o out.md]
   leads.py postdate <ссылка> [<ссылка> ...]   дата поста по ссылке на TikTok-видео или Instagram-пост/рилс
+  leads.py html    [--master dyson-buyers/leads.csv] [--today ГГГГ-ММ-ДД] [-o dyson-buyers/leads.html]
+                   страница-список с кнопками «Открыть в Instagram/Telegram/TikTok»
 
 merge добавляет новых байеров и обновляет найденных повторно, но НЕ трогает
 колонки status и notes — их ведёт пользователь.
@@ -12,6 +14,7 @@ merge добавляет новых байеров и обновляет най�
 import argparse
 import csv
 import datetime as dt
+import json
 import pathlib
 import re
 import sys
@@ -206,6 +209,17 @@ def summary(rows, today):
     return "\n".join(out)
 
 
+TEMPLATE = pathlib.Path(__file__).resolve().parent.parent / "templates" / "leads.html"
+HTML_FIELDS = ("platform", "handle", "url", "country", "city", "title", "contact", "followers",
+               "last_post", "models", "sample_prices", "signals", "score", "status", "notes")
+
+
+def html_page(rows, today):
+    data = {"today": today.isoformat(), "rows": [{k: r.get(k, "") for k in HTML_FIELDS} for r in rows]}
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return TEMPLATE.read_text(encoding="utf-8").replace("/*DATA*/", payload)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -217,7 +231,9 @@ def main():
     pd.add_argument("urls", nargs="+")
     s = sub.add_parser("summary")
     s.add_argument("-o", "--out")
-    for p in (m, s):
+    h = sub.add_parser("html")
+    h.add_argument("-o", "--out", default="dyson-buyers/leads.html")
+    for p in (m, s, h):
         p.add_argument("--master", default=DEFAULT_MASTER)
         p.add_argument("--today", default=dt.date.today().isoformat())
     args = ap.parse_args()
@@ -248,6 +264,11 @@ def main():
         rows, added, updated = merge(found, load(args.master), today)
         save(args.master, rows)
         print(f"добавлено: {len(added)}, обновлено: {len(updated)}, всего в списке: {len(rows)} → {args.master}")
+        return
+
+    if args.cmd == "html":
+        pathlib.Path(args.out).write_text(html_page(load(args.master), today), encoding="utf-8")
+        print(f"сохранено: {args.out}")
         return
 
     text = summary(load(args.master), today)

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Байеры Dyson</title>
+<meta name="claude:search" content="Список байеров техники Dyson в Казахстане, Кыргызстане и Узбекистане: карточки с кнопками, которые открывают аккаунт продавца в Instagram, Telegram или TikTok. Можно отфильтровать по стране и площадке, найти по нику или городу. Похоже на записную книжку контактов для отдела продаж.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий инструмент продавца, коротко и по делу
+   IDEA: картотека контактов — по карточке на байера, главная кнопка «открыть»
+   PICTURE: сам список карточек с крупными кнопками площадок
+   COLOUR and TYPE: белый, чёрный, бетон #d8d8d4, жёлтый #ffe600 на главной кнопке; Hanken Grotesk
+   LAYOUT: заголовок и фильтры сверху, карточки в одну колонку на телефоне, в две-три на широком экране */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111,#f2f2ee);--mute:light-dark(#5c5c58,#a9a9a3);--plane:light-dark(#efefeb,#262624);--line:light-dark(#d8d8d4,#3a3a37);--acc:#ffe600;--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{color:var(--mute);margin:0;font-size:15px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=search]{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--plane);color:var(--ink)}
+.count{font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;padding-top:16px}
+.card{background:var(--plane);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.dim{opacity:.6}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.score{display:flex;gap:3px}.score i{width:9px;height:9px;border-radius:50%;background:var(--line)}.score i.on{background:var(--ink)}
+.handle{font-size:22px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;margin:0}
+.title{margin:0;color:var(--mute);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.meta .old{color:var(--warn)}
+.goods{font-size:15px;margin:0}
+.sig{font-size:14px;color:var(--mute);margin:0}
+.warn{font-size:14px;color:var(--warn);font-weight:500;margin:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:10px;font-weight:700;text-decoration:none;font-size:16px;padding:0 14px;text-align:center}
+.btn.main{background:var(--acc);color:#111}
+.btn.alt{border:1px solid var(--line);color:var(--ink);background:var(--bg);font-weight:500;min-height:44px;font-size:15px}
+.acts{display:flex;flex-direction:column;gap:8px}
+.contacts{display:flex;flex-wrap:wrap;gap:8px}.contacts .btn{flex:1 1 140px}
+.status{align-self:flex-start;font-size:13px;padding:2px 10px;border-radius:10px;background:var(--ink);color:var(--bg)}
+.empty{padding:40px 0;color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+svg{width:18px;height:18px;flex:none}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Байеры Dyson</h1>
+  <p class="sub" id="sub">Нажмите кнопку на карточке — профиль откроется в приложении.</p>
+</header>
+<div class="bar">
+  <div class="row" id="countries"></div>
+  <div class="row" id="platforms"></div>
+  <input type="search" id="q" placeholder="Ник, город, модель…" aria-label="Поиск">
+  <div class="count" id="count"></div>
+</div>
+<main class="band" style="padding-top:0"><div class="grid" id="list"></div></main>
+<footer class="band">Список собран из открытых профилей и каналов. Перед покупкой проверяйте продавца сами. Кнопки «Позвонить» работают на телефоне.</footer>
+<script type="application/json" id="data">{"today": "2026-12-10", "rows": [{"platform": "instagram", "handle": "@buyer_gulmairam", "url": "https://www.instagram.com/buyer_gulmairam/", "country": "KG", "city": "Бишкек, Ош", "title": "Дайсон из Кореи | Байер Гулмайрам", "contact": "Instagram Direct", "followers": "", "last_post": "2026-11-22", "models": "Airwrap, аксессуары Dyson", "sample_prices": "дорожная сумка — 3 900 сом", "signals": "в наличии в Бишкеке, «только оригинал», публикует отзывы клиентов", "score": "4", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "Niko_Store", "url": "https://t.me/s/Niko_Store", "country": "KG", "city": "Бишкек", "title": "Niko store — Apple, Samsung, Xiaomi, Dyson, Sony PS5", "contact": "+996 775 777 770; пр. Чуй 92, Олд Бишкек, бутик R17", "followers": "2113", "last_post": "2026-02-18", "models": "Airwrap HS09, Supersonic HD16, Supersonic HD07", "sample_prices": "Airwrap HS09 — 66 000 сом; Supersonic HD07 — 36 800 сом", "signals": "оптовые цены; был пост «Поступление техники Dyson»", "score": "3", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@ines.kgz", "url": "https://www.instagram.com/ines.kgz/", "country": "KG", "city": "Бишкек", "title": "Дайсон | Бишкек | Гравировка | Байер", "contact": "Instagram Direct", "followers": "", "last_post": "", "models": "Airwrap Coanda 2x, Airwrap i.d.", "sample_prices": "", "signals": "онлайн-магазин, в наличии, доставка по СНГ, гравировка; ведёт и TikTok @ines.kgz", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@softech_kg", "url": "https://www.instagram.com/softech_kg/", "country": "KG", "city": "Бишкек", "title": "Софтек — смартфоны и ноутбуки", "contact": "Instagram Direct / сайт softech.kg", "followers": "", "last_post": "2026-06-09", "models": "Airwrap i.d., пылесосы V-серии", "sample_prices": "Airwrap HS08 — 45 900 сом / 55 500 сом", "signals": "магазин (в мониторинге цен — Softech.kg); Dyson в наличии и под заказ, доставка каждую неделю; цены в посте обновлены 18.11.2026", "score": "2", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "aplleoptom", "url": "https://t.me/s/aplleoptom", "country": "KG", "city": "Бишкек", "title": "АЙФОНЫ / АНДРОИДЫ / ЦУМ БИШКЕК", "contact": "ЦУМ и ГУМ, WhatsApp — в канале", "followers": "", "last_post": "", "models": "Airwrap HS05", "sample_prices": "", "signals": "в основном Apple, Dyson встречается в постах; точки в ЦУМе и ГУМе", "score": "2", "status": "новый", "notes": ""}, {"platform": "tiktok", "handle": "@buyer__korea", "url": "https://www.tiktok.com/@buyer__korea", "country": "KG", "city": "Бишкек, Алматы", "title": "Buyer Korea", "contact": "TikTok", "followers": "", "last_post": "2025-03-08", "models": "Airwrap", "sample_prices": "", "signals": "#dysonбишкек #дайсоналматы — работает на KG и KZ", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@brand_shop.karaganda", "url": "https://www.instagram.com/brand_shop.karaganda/", "country": "KZ", "city": "Караганда", "title": "Байер buyer Караганда — DYSON | GEVRIL", "contact": "Instagram Direct", "followers": "", "last_post": "2026-11-16", "models": "Dyson", "sample_prices": "", "signals": "«байер с 2022», есть цены в постах (49 990 / 58 000 ₸ — не ясно, Dyson ли)", "score": "4", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "funkostorekz", "url": "https://t.me/s/funkostorekz", "country": "KZ", "city": "", "title": "funkostore.kz — «закажем всё что угодно»", "contact": "WhatsApp +7 700 189 80 09", "followers": "335", "last_post": "2026-12-06", "models": "Dyson", "sample_prices": "", "signals": "возит под заказ технику Dyson, Canon, DJI, «только оригинальная»; доставка по Казахстану и СНГ; аудитория маленькая", "score": "4", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "prolisskz", "url": "https://t.me/s/prolisskz", "country": "KZ", "city": "Алматы", "title": "IMPERATOR №1 — бытовая техника оптом", "contact": "+7 776 899 99 86 (Сулейман), +7 771 114 84 87", "followers": "5806", "last_post": "2026-12-06", "models": "Dyson (посты с Dyson в TGStat)", "sample_prices": "", "signals": "оптовик, ТЦ Ялян; есть дешёвые «фены под Дайсон» — перед предложением проверить, продаёт ли оригинал", "score": "4", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@multimarket_kz", "url": "https://www.instagram.com/multimarket_kz/", "country": "KZ", "city": "Алматы", "title": "DYSON | Дайсон | Планшеты | Подарки", "contact": "Instagram Direct", "followers": "", "last_post": "2026-10-22", "models": "Airwrap HS09", "sample_prices": "", "signals": "пост «Dyson Airwrap HS09 2026 — 100% оригинал»", "score": "3", "status": "новый", "notes": ""}, {"platform": "tiktok", "handle": "@syilyq_stoore", "url": "https://www.tiktok.com/@syilyq_stoore", "country": "KZ", "city": "Алматы", "title": "Syilyq store", "contact": "", "followers": "", "last_post": "2026-12-03", "models": "Dyson", "sample_prices": "", "signals": "видео «Dyson Алматы — где купить выгодно» от 03.12.2026; контакт и подробности в профиле не видны — проверить вручную", "score": "3", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@akisheva_madina", "url": "https://www.instagram.com/akisheva_madina/", "country": "KZ", "city": "Алматы", "title": "Байер | Dyson | Люкс бренды", "contact": "Instagram Direct", "followers": "1889", "last_post": "", "models": "Dyson", "sample_prices": "", "signals": "67 постов, доставка по миру", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@buyer_aktoty", "url": "https://www.instagram.com/buyer_aktoty/", "country": "KZ", "city": "Астана", "title": "Dyson | Оригинал | Canon | Айфон | Medicube", "contact": "Instagram @ss.aktoty", "followers": "", "last_post": "", "models": "Dyson", "sample_prices": "", "signals": "«Оригинал с гарантией», «больше 15000 довольных покупателей», всегда в наличии в Астане, «сотрудничаю с байерами» — работает с другими байерами", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@rolebrands.kz", "url": "https://www.instagram.com/rolebrands.kz/", "country": "KZ", "city": "Астана", "title": "Байер | Астана | Дайсон | Dyson | Оригинал", "contact": "Instagram Direct", "followers": "", "last_post": "", "models": "Dyson", "sample_prices": "", "signals": "в наличии и под заказ, Kaspi RED/рассрочка; владелец — наставник байеров (@shynarka.buyer): через неё можно выйти на её учеников", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@ubalnury", "url": "https://www.instagram.com/ubalnury/", "country": "KZ", "city": "Алматы", "title": "Байер Алматы | Dyson | On running", "contact": "Instagram Direct", "followers": "", "last_post": "", "models": "Airstrait", "sample_prices": "", "signals": "«выкупаю уже более 4 лет», чек", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@varya_buyer", "url": "https://www.instagram.com/varya_buyer/", "country": "KZ", "city": "Алматы", "title": "БАЙЕР/DYSON/ДАЙСОН", "contact": "Instagram Direct", "followers": "", "last_post": "", "models": "Dyson (стайлеры)", "sample_prices": "", "signals": "в наличии и на заказ, «только оригинал», гравировка в подарок, доставка по городам", "score": "2", "status": "новый", "notes": ""}, {"platform": "tiktok", "handle": "@buyer.zikosh", "url": "https://www.tiktok.com/@buyer.zikosh", "country": "KZ", "city": "Алматы", "title": "z — байер", "contact": "TikTok", "followers": "", "last_post": "2025-08-24", "models": "стайлер Dyson", "sample_prices": "", "signals": "#дайсон #оригинал #алматы #байер", "score": "2", "status": "новый", "notes": ""}, {"platform": "tiktok", "handle": "@senimdi_buyer", "url": "https://www.tiktok.com/@senimdi_buyer", "country": "KZ", "city": "", "title": "БАЙЕР/BUYER Казахстан", "contact": "TikTok", "followers": "", "last_post": "", "models": "Dyson", "sample_prices": "", "signals": "«дайсон оригинал, в наличии/на заказ, полный комплект бутика, доставка во все города КЗ»", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@tommisbeauty", "url": "https://www.instagram.com/p/DgIf9_GIimw/", "country": "KZ", "city": "Шымкент", "title": "Байер • DYSON • Шымкент • Medicube • Оригинал", "contact": "Instagram Direct", "followers": "", "last_post": "2026-11-24", "models": "стайлер Dyson", "sample_prices": "стайлер — 95 000 ₸", "signals": "активна в ноябре; ник взят из подписи поста — проверить. Цена 95 000 ₸ при рознице ~310 000 ₸ и «состояние идеальное» — похоже на б/у", "score": "1", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "isaApple", "url": "https://t.me/s/isaApple", "country": "KZ", "city": "Алматы", "title": "Official Fsudz Chestnyi.kz #1", "contact": "+7 700 284 26 81 (Ислам), +7 700 986 94 03", "followers": "2533", "last_post": "2026-12-06", "models": "Airwrap HS09, Airwrap Complete Long", "sample_prices": "Airwrap HS09 — 41 500 (валюта не указана)", "signals": "рынок Байсат; в постах «1:1 Оригинал» и цена HS09 41 500 — похоже на копии", "score": "0", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "imobiletg", "url": "https://t.me/s/imobiletg", "country": "UZ", "city": "Ташкент", "title": "iMobile.uz — мобильные телефоны", "contact": "+998 98 888 15 15, Telegram @ziyod_1", "followers": "14001", "last_post": "2026-12-07", "models": "Airwrap HS09", "sample_prices": "Airwrap HS09 — 529 $ (Ceramic Pink, Jasper Plum), 570 $ (Apricot), 590 $ (Red Velvet)", "signals": "прайс Dyson от 13.11.2026, гравировка бесплатно", "score": "5", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "mobilonuz", "url": "https://t.me/s/mobilonuz", "country": "UZ", "city": "Ташкент", "title": "Mobilon — ТЦ Малика Б4", "contact": "в канале; Instagram MobilonUz", "followers": "7868", "last_post": "2026-12-10", "models": "Airwrap HS09", "sample_prices": "Airwrap HS09 2026 — 450 $ (было 490 $) + гравировка", "signals": "пост с Dyson в тот же день; бесплатная доставка по Ташкенту за 2 часа, по Узбекистану почтой; оплата после получения", "score": "5", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "buyer_street", "url": "https://t.me/s/buyer_street", "country": "UZ", "city": "Ташкент", "title": "Buyer Street — персональный байер Зилола", "contact": "Telegram @zilola222", "followers": "1589", "last_post": "2026-12-07", "models": "Airwrap i.d.", "sample_prices": "", "signals": "5 лет опыта, экспресс-доставка из Турции от 3 дней; тот же байер, что @buyer_street в Instagram", "score": "4", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "iTashkent_Express", "url": "https://t.me/s/iTashkent_Express", "country": "UZ", "city": "Ташкент", "title": "iTashkent Express — товары из США", "contact": "Telegram @iTashkent, +998 90 957 50 78", "followers": "3442", "last_post": "2026-11-29", "models": "Dyson", "sample_prices": "", "signals": "наличие + заказ любого товара из США", "score": "4", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "n1cases", "url": "https://t.me/s/n1cases", "country": "UZ", "city": "Ташкент", "title": "N1CASES — Apple и техника", "contact": "+998 55 707 82 82, +998 90 282 82 82", "followers": "9151", "last_post": "2026-12-07", "models": "Dyson", "sample_prices": "", "signals": "ТРЦ Atlas; Instagram n1cases; Dyson в постах", "score": "4", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "salom_hayot_uzb", "url": "https://t.me/s/salom_hayot_uzb", "country": "UZ", "city": "Бухара, Ташкент, Ургенч", "title": "Salomhayot / Hilife — rasmiy qurilmalar", "contact": "+998 78 333 38 33", "followers": "4580", "last_post": "2026-12-05", "models": "Dyson", "sample_prices": "", "signals": "iPhone, Samsung, Dyson; наличные и рассрочка; 6 филиалов в 3 городах", "score": "4", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "TimTech_uz", "url": "https://t.me/s/TimTech_uz", "country": "UZ", "city": "Ташкент", "title": "TiM TeCH", "contact": "+998 90 817 50 50, Telegram @tim_tech_uz", "followers": "19941", "last_post": "2026-12-02", "models": "Dyson", "sample_prices": "", "signals": "доставка по всему Узбекистану (BTS/Fargo/EMU); крупная аудитория", "score": "4", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "MixMobiles", "url": "https://t.me/s/MixMobiles", "country": "UZ", "city": "Ташкент", "title": "Mix Mobiles (Mercato)", "contact": "+998 99 633 36 66, +998 97 433 36 66", "followers": "5792", "last_post": "2026-01-12", "models": "Airwrap HS09", "sample_prices": "Airwrap HS09 — 445 $ (Ceramic Pink, Jasper Plum), Red Velvet — 510 $", "signals": "публичный канал затих, но у них есть активный закрытый канал с прайсами Dyson (uz.tgstat.com/channel/Lv7AzktKA6gyMTYy) — Airwrap HS09 от 445 $", "score": "3", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@buyer_street", "url": "https://www.instagram.com/buyer_street/", "country": "UZ", "city": "Ташкент", "title": "PERSONAL SHOPPER | TASHKENT", "contact": "Instagram Direct", "followers": "", "last_post": "", "models": "Airwrap i.d.", "sample_prices": "", "signals": "Airwrap нового поколения i.d. Red Velvet в наличии в Ташкенте", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@divatashkent", "url": "https://www.instagram.com/divatashkent/", "country": "UZ", "city": "Ташкент", "title": "Dyson in Uzbekistan (Diva / iTOPS)", "contact": "Instagram Direct", "followers": "", "last_post": "", "models": "Airwrap", "sample_prices": "Airwrap — 499–500 $", "signals": "тот же продавец, что Telegram dysonuzb (dyson by Diva); продаёт через магазин iTOPS", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@swan_uzb", "url": "https://www.instagram.com/swan_uzb/", "country": "UZ", "city": "Ташкент", "title": "Swan — шоурум", "contact": "+998 95 145 55 15", "followers": "", "last_post": "", "models": "Supersonic Nural", "sample_prices": "", "signals": "шоурум с Dyson (Nural Blue), хэштег #DysonUzbekistan; проверить, не официальный ли дилер", "score": "2", "status": "новый", "notes": ""}, {"platform": "instagram", "handle": "@texnorinokmalika", "url": "https://www.instagram.com/texnorinokmalika/", "country": "UZ", "city": "Ташкент", "title": "Dyson, DeLonghi, Smeg, Braun — ТЦ Малика А-8", "contact": "+998 94 668 47 68 (Журабек)", "followers": "", "last_post": "", "models": "Dyson", "sample_prices": "", "signals": "магазин бытовой техники, 14 лет на рынке, доставка по Узбекистану", "score": "2", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "dysonuzb", "url": "https://t.me/s/dysonuzb", "country": "UZ", "city": "Ташкент", "title": "dyson by Diva", "contact": "Telegram @dysontashkent1", "followers": "", "last_post": "", "models": "Supersonic r, Airstrait, Airwrap Coanda 2x, V16 Submarine, Purifier BP04", "sample_prices": "", "signals": "2 магазина: Узбекистон Овози 21 и Tashkent City Mall, «только оригинальная продукция Dyson»", "score": "2", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "macbrouz", "url": "https://t.me/s/macbrouz", "country": "UZ", "city": "Ташкент", "title": "McBro", "contact": "в канале", "followers": "", "last_post": "", "models": "Airwrap i.d. HS08", "sample_prices": "Airwrap HS08 — 7 289 000 сум (акция в мае)", "signals": "несколько филиалов (ул. Узбекистон Овози) — сеть, а не частный байер", "score": "2", "status": "новый", "notes": ""}, {"platform": "telegram", "handle": "texnikach", "url": "https://t.me/s/texnikach", "country": "UZ", "city": "Ташкент", "title": "Texnikach — техника по выгодным ценам", "contact": "Telegram @Texnikach_Admin", "followers": "", "last_post": "", "models": "Airwrap HS05, Airwrap i.d. HS08", "sample_prices": "Airwrap HS05 — 560 $", "signals": "бесплатная доставка по Ташкенту, оплата после получения, Малика Б2", "score": "2", "status": "новый", "notes": ""}]}</script>
+<script>
+{
+const DATA = JSON.parse(document.getElementById('data').textContent || '{"rows":[]}');
+const rows = DATA.rows || [];
+const today = DATA.today ? new Date(DATA.today + 'T00:00:00') : new Date();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CN = {KZ:'Казахстан', KG:'Кыргызстан', UZ:'Узбекистан'};
+const PN = {instagram:'Instagram', telegram:'Telegram', tiktok:'TikTok', other:'Сайт'};
+const ICON = {
+  instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  telegram:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.3 2.9 11.5c-1.1.4-1.1 1.4 0 1.7l4.6 1.4 1.8 5.5c.2.6.9.8 1.4.4l2.6-2.1 4.9 3.6c.6.4 1.4.1 1.6-.6L22.9 5.6c.2-1-.5-1.6-1.4-1.3zM9.6 14.3l8.6-7.7-6.9 8.9-.3 3-1.4-4.2z"/></svg>',
+  tiktok:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.1-2.8V9a6.3 6.3 0 1 0 5.4 6.2V8.6a7.6 7.6 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.7z"/></svg>',
+  other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21l1.6-4.7A9 9 0 1 1 8 19.6z"/></svg>',
+  dm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>'
+};
+const nick = h => String(h || '').trim().replace(/^https?:\/\/[^/]+\/(s\/)?/, '').replace(/^@/, '').split(/[/?]/)[0];
+function profileUrl(r) {
+  const n = nick(r.handle);
+  if (r.platform === 'instagram') return 'https://www.instagram.com/' + n + '/';
+  if (r.platform === 'telegram') return 'https://t.me/' + n;
+  if (r.platform === 'tiktok') return 'https://www.tiktok.com/@' + n;
+  return r.url;
+}
+function contactLinks(r) {
+  const out = [], seen = new Set(), c = String(r.contact || '');
+  const add = (href, label, icon) => { if (!seen.has(href)) { seen.add(href); out.push({href, label, icon}); } };
+  if (r.platform === 'instagram') add('https://ig.me/m/' + nick(r.handle), 'Написать в Direct', 'dm');
+  for (const m of c.matchAll(/(WhatsApp\s*)?(\+?\d[\d\s()\-]{7,}\d)/gi)) {
+    let d = m[2].replace(/\D/g, '');
+    if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+    if (d.length < 9) continue;
+    if (d.length === 9) d = (r.country === 'UZ' ? '998' : r.country === 'KG' ? '996' : '') + d;
+    if (m[1]) add('https://wa.me/' + d, 'WhatsApp +' + d, 'wa');
+    else add('tel:+' + d, '+' + d, 'phone');
+  }
+  for (const m of c.matchAll(/@([A-Za-z0-9_]{4,32})/g)) {
+    if (m[1].toLowerCase() === nick(r.handle).toLowerCase() && r.platform === 'telegram') continue;
+    add('https://t.me/' + m[1], 'Telegram @' + m[1], 'telegram');
+  }
+  return out;
+}
+const days = d => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? null : Math.round((today - t) / 864e5); };
+const fmtDate = d => { const [y, m, dd] = d.split('-'); return dd + '.' + m + '.' + y; };
+
+let state = {country: 'all', platform: 'all', q: ''};
+try { Object.assign(state, JSON.parse(localStorage.getItem('dyson-buyers-filter') || '{}'), {q: ''}); } catch (e) {}
+
+function chips(el, items, key) {
+  el.innerHTML = items.map(([v, t]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${state[key] === v}">${esc(t)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; state[key] = b.dataset.v; save(); render(); };
+}
+function save() { try { localStorage.setItem('dyson-buyers-filter', JSON.stringify({country: state.country, platform: state.platform})); } catch (e) {} }
+
+function card(r) {
+  const s = +r.score || 0, d = r.last_post ? days(r.last_post) : null;
+  const meta = [r.city, CN[r.country], r.followers ? r.followers + ' подписчиков' : ''].filter(Boolean).map(esc);
+  if (r.last_post) meta.push(`<span class="${d > 90 ? 'old' : ''}">пост ${esc(fmtDate(r.last_post))}${d > 90 ? ' — давно' : ''}</span>`);
+  const goods = [r.models, r.sample_prices].filter(Boolean).join(' · ');
+  const fake = s === 0 && /копи|реплик|1:1|аналог/i.test(r.signals + ' ' + r.notes);
+  const contacts = contactLinks(r);
+  return `<article class="card${s === 0 ? ' dim' : ''}">
+    <div class="top"><span>${esc(PN[r.platform] || r.platform)}</span><span class="score" title="Оценка ${s} из 5">${[1,2,3,4,5].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</span></div>
+    <div><p class="handle">${esc(r.handle)}</p>${r.title ? `<p class="title">${esc(r.title)}</p>` : ''}</div>
+    <div class="meta">${meta.map(x => `<span>${x}</span>`).join('')}</div>
+    ${goods ? `<p class="goods">${esc(goods)}</p>` : ''}
+    ${fake ? '<p class="warn">Похоже на копии — оригинал им, скорее всего, не нужен</p>' : ''}
+    ${r.signals ? `<p class="sig">${esc(r.signals)}</p>` : ''}
+    ${r.status && r.status !== 'новый' ? `<span class="status">${esc(r.status)}</span>` : ''}
+    <div class="acts">
+      <a class="btn main" href="${esc(profileUrl(r))}" target="_blank" rel="noopener">${ICON[r.platform] || ICON.other}Открыть в ${esc(PN[r.platform] || 'браузере')}</a>
+      ${contacts.length ? `<div class="contacts">${contacts.map(k => `<a class="btn alt" href="${esc(k.href)}" target="_blank" rel="noopener">${ICON[k.icon]}${esc(k.label)}</a>`).join('')}</div>` : ''}
+    </div>
+  </article>`;
+}
+
+function render() {
+  chips(document.getElementById('countries'), [['all', 'Все страны'], ...Object.entries(CN)], 'country');
+  chips(document.getElementById('platforms'), [['all', 'Все площадки'], ['instagram', 'Instagram'], ['telegram', 'Telegram'], ['tiktok', 'TikTok']], 'platform');
+  const q = state.q.toLowerCase();
+  const list = rows.filter(r => (state.country === 'all' || r.country === state.country)
+      && (state.platform === 'all' || r.platform === state.platform)
+      && (!q || [r.handle, r.title, r.city, r.models, r.sample_prices, r.contact, r.signals].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (+b.score || 0) - (+a.score || 0) || String(b.last_post).localeCompare(String(a.last_post)));
+  document.getElementById('list').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">Никого не нашлось — измените фильтр.</p>';
+  document.getElementById('count').textContent = `Показано ${list.length} из ${rows.length}` + (DATA.today ? ` · список на ${fmtDate(DATA.today)}` : '');
+}
+document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+render();
+}
+</script>
+</body>
+</html>
