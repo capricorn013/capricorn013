@@ -5,7 +5,7 @@
 ## Telegram (лучший источник)
 Открытые каналы читаются без входа: `https://t.me/s/<канал>` — там видны посты, даты, цены.
 Поиск каналов:
-1. **TGStat** (лучше всего): `site:kaz.tgstat.com Dyson`, `site:kg.tgstat.com дайсон`, `site:uz.tgstat.com Dyson` — плюс слова `заказ`, `оригинал`, `оптом`, `Airwrap`.
+1. **TGStat** (лучше всего): `site:kaz.tgstat.com Dyson`, `site:kg.tgstat.com дайсон`, `site:uz.tgstat.com Dyson`, `site:tgstat.ru Dyson оптом` — плюс слова `заказ`, `оригинал`, `оптом`, `Airwrap`.
 2. `site:t.me <запрос>` — запасной путь (по KZ выдачу забивают блоги скидок).
 3. Проверка: `t-me posts/channel` или `t.me/s/<канал>`.
 
@@ -31,6 +31,13 @@
 - `Dyson Ташкент под заказ`, `Dyson Tashkent original`, `Dyson buyurtma`, `Dyson original Toshkent`
 - `Airwrap Ташкент`, `Dyson оптом Узбекистан`
 - хэштеги: #dysontashkent #дайсонташкент #dysonuz #байерташкент #dysonuzbekistan
+
+### Россия (RU) — Москва, Санкт-Петербург, Екатеринбург, Казань, Новосибирск, Краснодар
+- Рынок большой: ищи байеров и небольшие магазины-реселлеры, не сети (М.Видео, DNS, Ozon, Wildberries — не записывай) и не официальный Dyson.
+- `Dyson оптом Москва`, `Dyson байер ОАЭ`, `Dyson из Дубая под заказ`, `Airwrap оригинал опт`, `Dyson поставщик для байеров`, `Dyson оптом Садовод / Горбушка`
+- TGStat: `site:tgstat.ru Dyson оптом`, `site:tgstat.ru Airwrap оригинал`, `site:tgstat.ru дайсон байер`
+- хэштеги: #dysonмосква #дайсонмосква #байердайсон #dysonоптом #байермосква #dysonspb
+- В России много подделок под Airwrap («Dyson копия», «Супер Сонник», цены 5–15 тыс. ₽) — такие каналы помечай как копии.
 
 ## Признаки хорошего байера (что записать в signals)
 - посты о Dyson за последние 30 дней

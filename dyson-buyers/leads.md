@@ -5,6 +5,7 @@ Score 0–5: свежие посты (+2), продаёт Dyson (+1), есть �
 - **Казахстан**: 14 байеров, новых сегодня 1, сильных (score ≥ 4) 3
 - **Кыргызстан**: 6 байеров, новых сегодня 1, сильных (score ≥ 4) 1
 - **Узбекистан**: 15 байеров, новых сегодня 4, сильных (score ≥ 4) 7
+- **Россия**: 14 байеров, новых сегодня 14, сильных (score ≥ 4) 10
 
 ## Казахстан
 
@@ -91,6 +92,39 @@ Score 0–5: свежие посты (+2), продаёт Dyson (+1), есть �
 | 2 | telegram | [texnikach](https://t.me/s/texnikach) — Texnikach — техника по выгодным ценам | Ташкент | Telegram @Texnikach_Admin | — | — | Airwrap HS05, Airwrap i.d. HS08; Airwrap HS05 — 560 $ | — | новый |
 |  |  | ↳ бесплатная доставка по Ташкенту, оплата после получения, Малика Б2 |  |  |  |  |  |  |  |
 
+## Россия
+
+| Score | Площадка | Байер | Город | Контакт | Подписчики | Посл. пост | Модели / цены | Откуда | Статус |
+|---|---|---|---|---|---|---|---|---|---|
+| 5 | telegram | [ekbelektronika](https://t.me/s/ekbelektronika) — Екб Электроника | Екатеринбург | в канале | 1632 | 2026-12-08 | Airwrap i.d. HS08, Airwrap HS09; Airwrap i.d. Long HS08 — 32 000 ₽ | — | новый |
+|  |  | ↳ из наличия и под заказ, «топ-10 по низким ценам в Екатеринбурге» |  |  |  |  |  |  |  |
+| 5 | telegram | [heyappleru](https://t.me/s/heyappleru) — Эй, Яблоко! — техника с доставкой по России | — | Telegram @heyappleadmin (сотрудничество) | 7886 | 2026-12-10 | Airwrap HS09; Airwrap HS09 — 78 000–83 000 ₽ | — | новый |
+|  |  | ↳ высокая розничная цена на Airwrap — есть запас для выгодной поставки; есть контакт «по сотрудничеству» |  |  |  |  |  |  |  |
+| 5 | telegram | [hozyaingorbushki](https://t.me/s/hozyaingorbushki) — Хозяин Горбушки — Горбушка 108 павильон | Москва | +7 926 816-42-82, Telegram @Prodovator | 40658 | 2026-12-10 | Airwrap HS09, Airwrap i.d. HS08, Supersonic Nural HD16; Airwrap HS09 — 49 990 ₽; HS08 — 37 490 ₽; Supersonic Nural HD16 — 30 490 ₽ | — | новый |
+|  |  | ↳ крупный продавец (40K), прайсы Dyson регулярно; в описании «Сотрудничество», отправка в регионы |  |  |  |  |  |  |  |
+| 5 | telegram | [linktek](https://t.me/s/linktek) — LINKTECH — оптовая платформа (Дубай / Китай / Москва) | Москва | Telegram @linktek_opt | 11761 | 2026-12-10 | Airwrap HS05; Airwrap HS05 — 32 900 ₽ | ОАЭ, Китай | новый |
+|  |  | ↳ оптовая площадка: соединяет поставщиков и покупателей электроники — может взять поставку или оказаться конкурентом |  |  |  |  |  |  |  |
+| 5 | telegram | [prosmarty_ru](https://t.me/s/prosmarty_ru) — PROSMARTY — iPhone и техника в наличии | — | +7 995 017-17-99, Telegram @prosmarty_bot | 3936 | 2026-12-10 | Airwrap Complete Long; Airwrap Long Ceramic Pop — 49 990 ₽ | — | новый |
+|  |  | ↳ 8 лет на рынке, 35 000 покупателей |  |  |  |  |  |  |  |
+| 5 | telegram | [techno_garden](https://t.me/s/techno_garden) — TECHNO.GARDEN — магазин оригинальной техники | — | Telegram @work_technogarden | 6938 | 2026-11-13 | Airwrap i.d.; Airwrap i.d. — 44 900 ₽ | — | новый |
+|  |  | ↳ Apple, Samsung, Dyson; сайт technogarden.store, канал отзывов |  |  |  |  |  |  |  |
+| 4 | instagram | [@frifarva](https://www.instagram.com/frifarva/) — байер-сервис | — | Instagram Direct | — | 2026-12-06 | Dyson | — | новый |
+|  |  | ↳ упоминается как байер-сервис для заказа Dyson в рилсе от 06.12.2026 — проверить профиль |  |  |  |  |  |  |  |
+| 4 | telegram | [Dyshopdyson](https://t.me/s/Dyshopdyson) — Dyshop — магазин Dyson (ТЦ Авиапарк) | Москва | Telegram @dyshoptg | 886 | 2026-11-28 | Airwrap HS09, пылесосы, Supersonic | — | новый |
+|  |  | ↳ монобрендовый магазин Dyson с сервисным центром, доставка по РФ |  |  |  |  |  |  |  |
+| 4 | telegram | [rublestore](https://t.me/s/rublestore) — RUBLE STORE — магазин и сервис техники | Омск | +7 950 788-03-33, Telegram @rublestore_manager | 535 | 2026-12-05 | Airstrait; Airstrait — от 34 000 ₽ | — | новый |
+|  |  | ↳ склад в Москве + магазин в Омске |  |  |  |  |  |  |  |
+| 4 | telegram | [tovari_iz_usa_shop](https://t.me/s/tovari_iz_usa_shop) — Шопинг в США — байер-сервис | — | в канале | 3848 | 2026-12-10 | Dyson | США | новый |
+|  |  | ↳ байер в Америке, выкуп из официальных бутиков и отправка в РФ |  |  |  |  |  |  |  |
+| 3 | instagram | [@privet_ksu_](https://www.instagram.com/privet_ksu_/) — Байер — Zara, Nike, Dyson, Dior | — | Instagram Direct | — | 2026-11-07 | Dyson | — | новый |
+|  |  | ↳ персональный байер: выкуп Dyson в официальном магазине, чек и фото/видео-отчёт, гравировка |  |  |  |  |  |  |  |
+| 2 | instagram | [@941store_ekb](https://www.instagram.com/941store_ekb/) — 9:41 Store — iPhone и техника | Екатеринбург | Instagram Direct | — | 2025-07-09 | Dyson | — | новый |
+|  |  | ↳ «привезём любую модель Dyson в короткие сроки» |  |  |  |  |  |  |  |
+| 2 | instagram | [@shopping_with_alinaugay](https://www.instagram.com/shopping_with_alinaugay/) — Алина — байер KZ и Москва (Dyson, Canon, Medicube) | Москва / Казахстан | Instagram Direct | — | — | Dyson | Корея | новый |
+|  |  | ↳ «только оригиналы», в наличии и на заказ, доставка Dyson из Кореи каждые 3 дня |  |  |  |  |  |  |  |
+| 2 | telegram | [baer_dayson](https://t.me/s/baer_dayson) — Юлия — байер Турция | — | Telegram @JuLiakaa2 | 2231 | 2025-11-30 | Dyson | Турция | новый |
+|  |  | ↳ выкуп и отправка Dyson из Турции; канал год без постов |  |  |  |  |  |  |  |
+
 ## Неактивные (нет постов > 90 дней)
 
-Niko_Store, @softech_kg, @buyer__korea, @buyer.zikosh, MixMobiles
+Niko_Store, @softech_kg, @buyer__korea, @buyer.zikosh, @941store_ekb, baer_dayson, MixMobiles

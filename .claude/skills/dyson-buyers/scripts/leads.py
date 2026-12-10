@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Список байеров Dyson (KZ / KG / UZ). Только стандартная библиотека.
+"""Список байеров Dyson (KZ / KG / UZ / RU). Только стандартная библиотека.
 
   leads.py check   <находки.csv>
   leads.py merge   <находки.csv> [--master dyson-buyers/leads.csv] [--today ГГГГ-ММ-ДД]
@@ -26,7 +26,7 @@ COLUMNS = [
 ]
 FIND_REQUIRED = ["platform", "handle", "url", "country"]
 PLATFORMS = {"telegram", "instagram", "tiktok", "other"}
-COUNTRIES = {"KZ": "Казахстан", "KG": "Кыргызстан", "UZ": "Узбекистан"}
+COUNTRIES = {"KZ": "Казахстан", "KG": "Кыргызстан", "UZ": "Узбекистан", "RU": "Россия"}
 USER_COLUMNS = ("status", "notes")
 FAKE_WORDS = ("копия", "реплик", "1:1", "люкс-коп", "replica", "аналог")
 USED_WORDS = ("б/у", "бу,", "состояние идеальное", "подержан")
@@ -131,7 +131,7 @@ def check(rows):
         if r.get("platform", "").lower() not in PLATFORMS:
             problems.append(f"{where}: platform — одно из {', '.join(sorted(PLATFORMS))}")
         if r.get("country") and r["country"] not in COUNTRIES:
-            problems.append(f"{where}: country — KZ, KG или UZ")
+            problems.append(f"{where}: country — KZ, KG, UZ или RU")
         if r.get("last_post") and not parse_date(r["last_post"]):
             problems.append(f"{where}: last_post не в формате ГГГГ-ММ-ДД")
         if r.get("url") and not r["url"].startswith("http"):

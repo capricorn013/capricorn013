@@ -49,9 +49,9 @@ with tempfile.TemporaryDirectory() as d:
 
     r = run("check", str(d / "f1.csv"))
     assert r.returncode == 0
-    (d / "bad.csv").write_text(HEAD + "vk,x,x.com,RU,,,,,7.12.2026,,,,,\n", encoding="utf-8")
+    (d / "bad.csv").write_text(HEAD + "vk,x,x.com,TR,,,,,7.12.2026,,,,,\n", encoding="utf-8")
     r = run("check", str(d / "bad.csv"))
-    assert r.returncode == 1 and "KZ, KG или UZ" in r.stdout and "ГГГГ-ММ-ДД" in r.stdout
+    assert r.returncode == 1 and "KZ, KG, UZ или RU" in r.stdout and "ГГГГ-ММ-ДД" in r.stdout
 
     r = run("summary", "--master", str(master), "--today", "2026-12-08")
     assert "Байер / Dyson" in r.stdout                                    # «|» не ломает таблицу

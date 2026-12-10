@@ -1,10 +1,10 @@
 ---
 name: dyson-buyers
-description: Агент поиска байеров техники Dyson в Казахстане, Кыргызстане и Узбекистане. Ищет продавцов «под заказ» и из наличия в открытых Telegram-каналах, Instagram и TikTok, оценивает их активность и ведёт общий список с контактами для предложений. Сообщения байерам не пишет. Используй при /dyson-buyers, «найди байеров», «список байеров Dyson», «кто продаёт дайсон в Ташкенте».
-argument-hint: "[all | kz | kg | uz | telegram | instagram | tiktok | update | list]"
+description: Агент поиска байеров техники Dyson в Казахстане, Кыргызстане, Узбекистане и России. Ищет продавцов «под заказ» и из наличия в открытых Telegram-каналах, Instagram и TikTok, оценивает их активность и ведёт общий список с контактами для предложений. Сообщения байерам не пишет. Используй при /dyson-buyers, «найди байеров», «список байеров Dyson», «кто продаёт дайсон в Ташкенте», «байеры в Москве».
+argument-hint: "[all | kz | kg | uz | ru | telegram | instagram | tiktok | update | list]"
 ---
 
-# Байеры Dyson: Казахстан, Кыргызстан, Узбекистан
+# Байеры Dyson: Казахстан, Кыргызстан, Узбекистан, Россия
 
 Цель — список байеров, которым пользователь **сам** напишет предложение о поставке Dyson.
 Папка навыка — «Base directory» (в репозитории: `.claude/skills/dyson-buyers`).
@@ -22,8 +22,8 @@ argument-hint: "[all | kz | kg | uz | telegram | instagram | tiktok | update | l
 
 | Ввод | Что делать |
 |---|---|
-| `/dyson-buyers` или `all` | Поиск по всем трём странам и площадкам (раздел «Поиск») |
-| `kz` / `kg` / `uz` | Поиск по одной стране |
+| `/dyson-buyers` или `all` | Поиск по всем четырём странам и площадкам (раздел «Поиск») |
+| `kz` / `kg` / `uz` / `ru` | Поиск по одной стране |
 | `telegram` / `instagram` / `tiktok` | Поиск только на одной площадке |
 | `update` | Перепроверить уже найденных: дата последнего поста, подписчики, модели (без поиска новых) |
 | `list` | Без поиска: `leads.py summary` и краткий ответ |
@@ -32,7 +32,7 @@ argument-hint: "[all | kz | kg | uz | telegram | instagram | tiktok | update | l
 
 1. Прочитай `queries.md` — запросы и хэштеги по странам, признаки хорошего байера и красные флаги.
 2. **Telegram** (главное — не ограничивайся `site:t.me`: Google индексирует t.me плохо):
-   - **Каталог TGStat** — основной путь: `site:kaz.tgstat.com <запрос>` (KZ), `site:kg.tgstat.com <запрос>` (KG), `site:uz.tgstat.com <запрос>` (UZ). В выдаче — посты каналов с Dyson; ник канала — в ссылке после `@`. Делай не меньше 3–4 запросов на страну (`Dyson`, `дайсон заказ`, `Airwrap оригинал`, `Dyson оптом`).
+   - **Каталог TGStat** — основной путь: `site:kaz.tgstat.com <запрос>` (KZ), `site:kg.tgstat.com <запрос>` (KG), `site:uz.tgstat.com <запрос>` (UZ), `site:tgstat.ru <запрос>` (RU). В выдаче — посты каналов с Dyson; ник канала — в ссылке после `@`. Делай не меньше 3–4 запросов на страну (`Dyson`, `дайсон заказ`, `Airwrap оригинал`, `Dyson оптом`).
    - Дополнительно `site:t.me <запрос>`; результаты блогов скидок и розыгрышей пропускай.
    - **Проверка канала:** Alexandria `t-me` → `posts/channel` (`{"channel": "<ник>"}`) — подписчики, дата последнего поста, описание с контактами; платно, до 10 каналов за вызов. Без него — `https://t.me/s/<канал>`. Если это личный аккаунт, канал часто назван в описании — проверь его.
    - Сам поиск TGStat (tgstat.ru/search) платный — не используй.
@@ -43,7 +43,7 @@ argument-hint: "[all | kz | kg | uz | telegram | instagram | tiktok | update | l
    ```
    platform,handle,url,country,city,title,contact,followers,last_post,models,sample_prices,origin,signals,source
    ```
-   - `platform`: `telegram|instagram|tiktok|other`; `country`: `KZ|KG|UZ`
+   - `platform`: `telegram|instagram|tiktok|other`; `country`: `KZ|KG|UZ|RU`
    - `handle`: `@ник` или имя канала; `url`: ссылка на профиль/канал
    - `contact`: как указан продавцом («@ник в TG», «WhatsApp +7…»); `followers`: число или «12K»
    - `last_post`: `ГГГГ-ММ-ДД`; `models`: «Airwrap, Supersonic»; `sample_prices`: «Airwrap HS08 — 280 000 ₸»
